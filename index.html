@@ -1,3 +1,18 @@
+<!-- SPLASH / WELCOME -->
+<div id="splash" role="dialog" aria-label="Welcome to Taroni">
+  <img src="assets/art.jpg" alt="A little fairy with headphones reading on a glowing open book as music swirls above it">
+  <h1>Taroni</h1><p>Read. Write. Listen.</p>
+  <button class="btn" id="enter">Enter the story</button>
+</div>
+
+<script>
+function hideSplash(){
+  var s = document.getElementById('splash');
+  if(s) s.style.display = 'none';
+}
+// Auto hide after 4 seconds
+setTimeout(hideSplash, 4000);
+</script>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -56,11 +71,6 @@ footer{border-top:2px solid var(--lav);padding:28px 0;text-align:center;color:va
 </style>
 </head>
 <body>
-<div id="splash" role="dialog" aria-label="Welcome to Taroni">
-  <img src="assets/art.jpg" alt="A little fairy with headphones reading on a glowing open book as music swirls above it">
-  <h1>Taroni</h1><p>Read. Write. Listen.</p>
-  <button class="btn" id="enter">Enter the story</button>
-</div>
 
 <header><div class="wrap"><a class="brand" href="#top">Taroni</a>
 <nav><a href="#fairy">Fairy Godmother</a><a href="#wishes">Wishes</a><a href="#community">Community</a><a href="#year">Once Upon a Year</a></nav></div></header>
