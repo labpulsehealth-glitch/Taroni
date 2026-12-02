@@ -62,7 +62,7 @@ footer{border-top:2px solid var(--lav);padding:28px 0;text-align:center;color:va
   <img src="assets/art.jpg" alt="A little fairy with headphones reading on a glowing open book as music swirls above it">
   <h1>Taroni</h1>
   <p>Read. Write. Listen.</p>
-  <button class="btn" id="enter">Enter the story</button>
+  <button class="btn" id="enter" onclick="document.getElementById('splash').classList.add('hide'); setTimeout(function(){document.getElementById('splash').style.display='none'}, 800);">Enter the story</button>
 </div>
 <header><div class="wrap"><a class="brand" href="#top">Taroni</a>
 <nav><a href="#fairy">Fairy Godmother</a><a href="#wishes">Wishes</a><a href="#community">Community</a><a href="#year">Once Upon a Year</a></nav></div></header>
