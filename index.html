@@ -2,48 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Taroni: Read. Write. Listen.</title>
-<meta name="description" content="Read novels, write your own, and listen while you read. Meet your Fairy Godmother.">
 <style>
-:root{--night:#001129;--deep:#00264D;--cyan:#35C9F5;--violet:#7A5AC1;--lav:#BFB4FB;--gold:#FED983;--ink:#F4FBFB;
---serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--night);color:var(--ink);font:17px/1.6 var(--sans)}
-h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0 0 .5em}
-a{color:var(--cyan)}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-section{padding:72px 0}
-.card{background:var(--deep);border:2px solid var(--lav);border-radius:14px;box-shadow:6px 6px 0 var(--violet);padding:22px}
-.btn{font:700 1rem var(--sans);background:var(--gold);color:var(--night);border:2px solid var(--ink);border-radius:12px;
-box-shadow:4px 4px 0 var(--violet);padding:12px 20px;cursor:pointer;transition:transform .12s,box-shadow .12s}
-.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--violet)}
-.btn:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+:root{--night:#001129;--deep:#00264D;--cyan:#35C9F5;--violet:#7A5AC1;--lav:#BFB4FB;--gold:#FED983;--ink:#F4FBFB;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0 0 .4em}
+.card{background:var(--deep);border:2px solid var(--lav);border-radius:14px;box-shadow:5px 5px 0 var(--violet);padding:18px;margin-bottom:20px}
+.btn{font:700 .95rem var(--sans);background:var(--gold);color:var(--night);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--violet);padding:10px 16px;cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--violet)}
+.btn.alt{background:var(--night);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .sub{color:var(--lav)}
-header{position:sticky;top:0;z-index:5;background:rgba(0,17,41,.92);border-bottom:2px solid var(--lav)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.brand{font:700 1.5rem var(--serif);color:var(--ink);text-decoration:none}
-nav{display:flex;gap:18px;font-size:.92rem}nav a{color:var(--lav);text-decoration:none}nav a:hover{color:var(--gold)}
-.hero{padding-top:56px;text-align:center}
-.hero h1{font-size:clamp(2.4rem,7vw,4.2rem)}
-.hero p{max-width:560px;margin:0 auto 28px}
-.hero img{width:min(420px,80%);display:block;margin:0 auto 12px;-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 100%);mask-image:radial-gradient(closest-side,#000 60%,transparent 100%)}
-.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.tag{display:inline-block;background:var(--gold);color:var(--night);font:700 .75rem var(--sans);padding:3px 10px;border-radius:99px;margin-bottom:10px}
-#chat{height:230px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
-.msg{padding:10px 14px;border-radius:12px;max-width:85%;border:2px solid var(--lav)}
-.me{align-self:flex-end;background:var(--violet)}.fg{align-self:flex-start;background:var(--night)}
-.row{display:flex;gap:10px}
+#top{position:sticky;top:0;z-index:5;background:rgba(0,17,41,.95);border-bottom:2px solid var(--lav);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;justify-content:space-between;align-items:center}
+.brand{font:700 1.5rem var(--serif)}
+.view{display:none;max-width:720px;margin:0 auto;padding:20px 16px calc(120px + env(safe-area-inset-bottom))}
+.view.on{display:block}
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--deep);border-top:2px solid var(--lav);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#tabs button{background:none;border:0;color:var(--lav);font:600 .72rem var(--sans);padding:6px 8px;min-width:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+#tabs button .i{font-size:1.35rem}
+#tabs button.on{color:var(--gold)}
+#tabs #fairybtn{margin-top:-30px}
+#fairybtn .fa{width:66px;height:66px;border-radius:50%;border:3px solid var(--gold);box-shadow:3px 3px 0 var(--violet);background:#001129 url(assets/art.jpg) 42% 58%/270% no-repeat}
+.shelf{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+.book{background:none;border:0;color:var(--ink);text-align:left;padding:0;cursor:pointer}
+.cover{aspect-ratio:3/4;border:2px solid var(--lav);border-radius:10px;box-shadow:4px 4px 0 var(--violet);display:flex;align-items:flex-end;padding:10px;font:700 1.05rem var(--serif);color:var(--night);margin-bottom:8px}
+.pill{display:inline-block;background:var(--gold);color:var(--night);font:700 .72rem var(--sans);padding:2px 10px;border-radius:99px}
+.row{display:flex;gap:10px;align-items:center}
+.row.sp{justify-content:space-between}
 input{flex:1;min-width:0;font:1rem var(--sans);padding:12px;border-radius:12px;border:2px solid var(--lav);background:var(--night);color:var(--ink)}
-.wish{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--lav)}
+#chat{height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.msg{padding:10px 14px;border-radius:12px;max-width:88%;border:2px solid var(--lav)}
+.me{align-self:flex-end;background:var(--violet)}.fg{align-self:flex-start;background:var(--deep);font-family:var(--serif);font-style:italic}
+.wish{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--lav)}
 .wish:last-child{border:0}
-.vote{background:transparent;color:var(--gold);border:2px solid var(--gold);border-radius:10px;padding:6px 12px;font:700 .95rem var(--sans);cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-.chip{background:var(--night);color:var(--ink);border:2px solid var(--lav);border-radius:99px;padding:8px 16px;font:600 .95rem var(--sans);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--lav);color:var(--night)}
-.stat{font:700 2.2rem var(--serif);color:var(--gold)}
-footer{border-top:2px solid var(--lav);padding:28px 0;text-align:center;color:var(--lav);font-size:.9rem}
-#splash{position:fixed;inset:0;z-index:20;background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .8s}
+.vote{background:none;color:var(--gold);border:2px solid var(--gold);border-radius:10px;padding:5px 12px;font:700 .9rem var(--sans);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{background:var(--night);color:var(--ink);border:2px solid var(--lav);border-radius:99px;padding:7px 14px;font:600 .9rem var(--sans);cursor:pointer}
+.chip.on{background:var(--lav);color:var(--night)}
+.stat{font:700 2.4rem var(--serif);color:var(--gold)}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--night);display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 18px 40px}
+.sheet.on{display:block}
+#reader p{font-family:var(--serif);line-height:1.8}
+#story{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;justify-content:center;text-align:center;padding:30px;background:linear-gradient(160deg,var(--night),var(--violet))}
+#story.on{display:flex}
+#bars{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;right:16px;display:flex;gap:6px}
+#bars i{flex:1;height:4px;border-radius:4px;background:rgba(244,251,251,.3)}#bars i.on{background:var(--gold)}
+#story h2{font-size:2.2rem}#story .stat{font-size:4rem}
+#splash{position:fixed;inset:0;z-index:50;background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .8s}
 #splash.hide{opacity:0;pointer-events:none}
 #splash img{width:min(520px,88vw);-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);animation:fly 4.2s ease-in-out infinite}
 #splash h1{font-size:clamp(3rem,10vw,4.6rem);margin:0;background:linear-gradient(90deg,var(--cyan),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:rise 1.2s .9s forwards}
@@ -51,123 +58,138 @@ footer{border-top:2px solid var(--lav);padding:28px 0;text-align:center;color:va
 #splash .btn{opacity:0;animation:rise 1s 2.2s forwards}
 @keyframes fly{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-26px) rotate(-1.5deg)}50%{transform:translateY(0)}75%{transform:translateY(22px) rotate(1.5deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#splash img{animation:none}#splash h1,#splash p,#splash .btn{animation-duration:.01s;animation-delay:0s}html{scroll-behavior:auto}}
-@media (max-width:640px){nav{display:none}section{padding:52px 0}}
+@media (prefers-reduced-motion:reduce){#splash img{animation:none}#splash h1,#splash p,#splash .btn{animation-duration:.01s;animation-delay:0s}}
 </style>
 </head>
 <body>
-
-<!-- SPLASH - YOUR STYLE -->
 <div id="splash" role="dialog" aria-label="Welcome to Taroni">
   <img src="assets/art.jpg" alt="A little fairy with headphones reading on a glowing open book as music swirls above it">
-  <h1>Taroni</h1>
-  <p>Read. Write. Listen.</p>
-  <button class="btn" id="enter" onclick="document.getElementById('splash').classList.add('hide'); setTimeout(function(){document.getElementById('splash').style.display='none'}, 800);">Enter the story</button>
+  <h1>Taroni</h1><p>Read. Write. Listen.</p>
+  <button class="btn" id="enter">Enter the story</button>
 </div>
-<header><div class="wrap"><a class="brand" href="#top">Taroni</a>
-<nav><a href="#fairy">Fairy Godmother</a><a href="#wishes">Wishes</a><a href="#community">Community</a><a href="#year">Once Upon a Year</a></nav></div></header>
 
-<main id="top">
-<section class="hero"><div class="wrap">
-  <img src="assets/art.jpg" alt="">
+<div id="top"><span class="brand">Taroni</span><button class="btn" id="yearbtn">✦ Once Upon a Year</button></div>
+
+<main>
+<section class="view on" id="v-home">
   <h1>Stories that sing.</h1>
-  <p class="sub">Read novels, write your own, and listen while you read. Your Fairy Godmother helps you find your next favourite story.</p>
-  <button class="btn" onclick="document.getElementById('join').scrollIntoView()">Start reading free</button>
-</div></section>
+  <p class="sub">Read, write and listen. Tap the fairy whenever you need a story.</p>
+  <div class="card"><div class="row sp"><div><div class="stat" id="streak">5</div>day reading streak</div><span class="pill">Goal: 20 books</span></div></div>
+  <div class="card"><span class="pill">Contest</span><h3 style="margin-top:8px">The Love Letter Challenge</h3><p class="sub" style="margin:0 0 12px">Write a short romance. Top story wins ₦100,000, sponsored by a partner brand.</p><button class="btn" data-go="profile">See contests</button></div>
+  <h3>Trending</h3><div class="shelf" id="trend"></div>
+</section>
 
-<section id="fairy"><div class="wrap">
-  <h2>Meet your Fairy Godmother</h2>
-  <p class="sub">Tell her what you love. She finds the story.</p>
-  <div class="card">
-    <div id="chat" aria-live="polite"><div class="msg fg">Hello, dear reader! What shall we read today?</div></div>
-    <div class="row"><input id="q" placeholder="Try: I love slow-burn romance" aria-label="Message the Fairy Godmother"><button class="btn" id="send">Ask</button></div>
-    <p class="sub" style="font-size:.85rem;margin:12px 0 0">Prototype replies. In the full build she searches the real library.</p>
-  </div>
-</div></section>
+<section class="view" id="v-library"><h1>Library</h1><p class="sub">Tap a book to read it.</p><div class="shelf" id="shelf"></div></section>
 
-<section id="wishes"><div class="wrap">
-  <h2>Reader Wishes</h2>
-  <p class="sub">Can’t find it? Wish for it. Authors see what readers want.</p>
-  <div class="card" id="wishlist"></div>
-</div></section>
+<section class="view" id="v-fairy"><h1>Your Fairy Godmother</h1>
+  <div class="card"><div id="chat" aria-live="polite"></div>
+  <div class="row"><input id="q" placeholder="Tell her what you love…" aria-label="Message the Fairy Godmother"><button class="btn" id="send">Ask</button></div>
+  <p class="sub" style="font-size:.8rem;margin:10px 0 0">Prototype replies. The full build searches the real library.</p></div>
+</section>
 
-<section id="community"><div class="wrap">
-  <h2>Find your people</h2>
-  <p class="sub">Pick a genre and meet readers who love it.</p>
-  <div class="chips" id="chips"></div>
-  <div class="card" id="room">Choose a genre room to preview it.</div>
-</div></section>
+<section class="view" id="v-community"><h1>Find your people</h1>
+  <div class="chips" id="chips"></div><div class="card" id="room">Choose a genre room to preview it.</div>
+  <h3>Reader Wishes</h3><p class="sub">Can’t find it? Wish for it. Authors see what readers want.</p><div class="card" id="wishlist"></div>
+</section>
 
-<section id="year"><div class="wrap">
-  <h2>Once Upon a Year</h2>
-  <p class="sub">Every December, your reading year becomes a story you can share.</p>
-  <div class="grid">
-    <div class="card"><div class="stat">42</div>novels read</div>
-    <div class="card"><div class="stat">Romance</div>your top genre</div>
-    <div class="card"><div class="stat">♪</div>your reading song</div>
-  </div>
-</div></section>
-
-<section id="join"><div class="wrap">
-  <div class="card" style="text-align:center">
-    <span class="tag">Launching soon</span>
-    <h2>Join the waitlist</h2>
-    <div class="row" style="max-width:480px;margin:0 auto"><input id="email" type="email" placeholder="Your email" aria-label="Email address"><button class="btn" id="join-btn">Join</button></div>
-    <p id="joined" class="sub" style="margin:14px 0 0"></p>
-  </div>
-</div></section>
+<section class="view" id="v-profile"><h1>You</h1>
+  <div class="card"><div class="row sp"><div><div class="stat" id="coins">120</div>coins</div><button class="btn" id="buy">Get 100 coins</button></div></div>
+  <div class="card"><h3>Invite a friend</h3><p class="sub" style="margin:0 0 12px">You both get 50 free coins.</p><div class="row"><input id="ref" value="TARONI-FAITH" readonly aria-label="Your invite code"><button class="btn" id="copy">Copy</button></div></div>
+  <div class="card"><h3>Contests</h3><p class="sub" style="margin:0">The Love Letter Challenge. Sponsored. Closes soon.</p></div>
+  <div class="card"><div class="row sp"><span>Read offline and save data</span><button class="btn alt" id="lite" aria-pressed="false">Off</button></div></div>
+  <div class="card"><div class="row"><input id="email" type="email" placeholder="Email for launch news" aria-label="Email address"><button class="btn" id="join">Join</button></div><p id="joined" class="sub" style="margin:10px 0 0"></p></div>
+</section>
 </main>
-<footer>© Taroni. Read. Write. Listen.</footer>
+
+<nav id="tabs" aria-label="Main">
+  <button data-go="home" class="on"><span class="i">⌂</span>Home</button>
+  <button data-go="library"><span class="i">▤</span>Library</button>
+  <button data-go="fairy" id="fairybtn" aria-label="Fairy Godmother"><span class="fa"></span></button>
+  <button data-go="community"><span class="i">☺</span>Community</button>
+  <button data-go="profile"><span class="i">★</span>You</button>
+</nav>
+
+<div class="sheet" id="reader">
+  <div class="row sp"><button class="btn alt" id="rclose">Back</button><span class="pill" id="rgenre"></span></div>
+  <h2 id="rtitle" style="margin-top:18px"></h2><p class="sub" id="rauth"></p>
+  <div class="row" style="flex-wrap:wrap;margin-bottom:14px"><button class="btn alt" id="fm">A−</button><button class="btn alt" id="fp">A+</button><button class="btn alt" id="music" aria-pressed="false">♪ Music: Off</button><button class="btn alt" id="save">Save offline</button></div>
+  <div id="rtext"><p>The harmattan wind carried the scent of woodsmoke across the compound, and Ada paused at the gate, certain that tonight something would change.</p><p>Inside, the lamps were already lit. Somewhere beyond the wall, a violin began to play, soft as a secret.</p></div>
+  <div class="row" style="margin-top:20px;flex-wrap:wrap"><button class="btn" id="tip">Tip the author (20 coins)</button><button class="btn alt" id="quote">Share a quote</button></div>
+  <div class="card" id="qcard" style="display:none;margin-top:20px;text-align:center"><h3>“Soft as a secret.”</h3><p class="sub" style="margin:0">Taroni</p></div>
+</div>
+
+<div id="story" role="dialog" aria-label="Once Upon a Year"><div id="bars"></div><div id="sbody"></div><button class="btn" id="snext" style="align-self:center;margin-top:30px">Next</button><button class="btn alt" id="sclose" style="align-self:center;margin-top:12px">Close</button></div>
 
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)};
-/* Splash: shown once per visit, can be skipped */
-var sp=$('splash'),seen=false;
-try{seen=sessionStorage.getItem('taroni-seen')==='1'}catch(e){}
-function closeSplash(){sp.classList.add('hide');try{sessionStorage.setItem('taroni-seen','1')}catch(e){}setTimeout(function(){sp.style.display='none'},900)}
-if(seen){sp.style.display='none'}else{$('enter').onclick=closeSplash;sp.onclick=closeSplash;setTimeout(closeSplash,6500)}
+var $=function(i){return document.getElementById(i)},all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var coins=120;
 
-/* Fairy Godmother (prototype with sample replies) */
+/* Splash */
+var sp=$('splash');
+function closeSplash(){sp.classList.add('hide');setTimeout(function(){sp.style.display='none'},900)}
+$('enter').onclick=closeSplash;sp.onclick=closeSplash;setTimeout(closeSplash,7000);
+
+/* Bottom tabs */
+function go(v){all('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});all('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.go===v)});window.scrollTo(0,0)}
+all('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+
+/* Library and reader */
+var books=[['Harmattan Hearts','Romance','Ada N.','#7A5AC1,#35C9F5'],['Lagos After Midnight','Thriller','Tolu B.','#BFB4FB,#7A5AC1'],['The Moon Keeper of Ife','Fantasy','Seyi O.','#35C9F5,#BFB4FB'],['Between Two Rivers','African Stories','Chika E.','#FED983,#7A5AC1']];
+function shelf(el,list){el.innerHTML=list.map(function(b,i){return '<button class="book" data-b="'+i+'"><div class="cover" style="background:linear-gradient(150deg,'+b[3]+')">'+b[0]+'</div><span class="pill">'+b[1]+'</span> <span class="sub">'+b[2]+'</span></button>'}).join('');
+ all('#'+el.id+' .book').forEach(function(x){x.onclick=function(){openBook(books[+x.dataset.b])}})}
+shelf($('shelf'),books);shelf($('trend'),books.slice(0,2));
+var fs=18;
+function openBook(b){$('rtitle').textContent=b[0];$('rgenre').textContent=b[1];$('rauth').textContent='by '+b[2];$('qcard').style.display='none';$('reader').classList.add('on');$('reader').scrollTop=0}
+$('rclose').onclick=function(){$('reader').classList.remove('on')};
+function size(d){fs=Math.max(14,Math.min(28,fs+d));$('rtext').style.fontSize=fs+'px'}
+$('fm').onclick=function(){size(-2)};$('fp').onclick=function(){size(2)};size(0);
+$('music').onclick=function(){var on=$('music').getAttribute('aria-pressed')!=='true';$('music').setAttribute('aria-pressed',on);$('music').textContent=on?'♪ Now playing: Candlelight Strings':'♪ Music: Off'};
+$('save').onclick=function(){$('save').textContent='Saved offline ✓'};
+$('tip').onclick=function(){if(coins>=20){coins-=20;$('coins').textContent=coins;$('tip').textContent='Thank you for the tip!'}else{$('tip').textContent='Not enough coins'}};
+$('quote').onclick=function(){$('qcard').style.display='block'};
+
+/* Fairy Godmother, Regency tone */
 var picks=[
- [/romanc|love|slow|enem/,'For slow-burn hearts, try “Harmattan Hearts” and “The Longest Wait”. Shall I play a soft piano playlist while you read?'],
- [/thrill|myster|crime|suspens/,'Try “Lagos After Midnight” for twists, with a tense night-drive playlist.'],
- [/fantas|magic|myth|fairy/,'Ooh, magic! “The Moon Keeper of Ife” has a gentle, glowing soundtrack.'],
- [/afric|naij|lagos|local/,'Our African stories shelf is full. Start with “Between Two Rivers”.'],
- [/writ|author|someone/,'I know a few authors writing exactly that. Want me to tell you when a new chapter lands?']
+ [/romanc|love|slow|enem|heart/,'Ah, a heart in want of longing! Pray, allow me to propose “Harmattan Hearts”, where glances linger longer than waltzes. I shall have the strings play softly.'],
+ [/thrill|myster|crime|suspens|scandal/,'Mercy, a taste for intrigue! “Lagos After Midnight” holds secrets and scandal in equal measure.'],
+ [/fantas|magic|myth|fairy/,'How enchanting! “The Moon Keeper of Ife” awaits, with a soundtrack as gentle as moonlight.'],
+ [/afric|naij|lagos|local|home/,'A splendid choice, dear reader. “Between Two Rivers” is the talk of every drawing room.'],
+ [/writ|author|someone/,'There are authors at their desks this very moment, writing precisely that. Shall I send word when a new chapter arrives?']
 ];
 function say(t,c){var d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=1e5}
+say('Dearest gentle reader, what tale shall quicken your heart this season?','fg');
 function ask(){var v=$('q').value.trim();if(!v)return;say(v,'me');$('q').value='';
- var r='Hmm, let me surprise you: try “The Ink Garden”, a cosy tale with a rainy-day playlist.';
+ var r='How delightfully mysterious! Allow me to surprise you with “The Ink Garden”, a cosy tale best enjoyed with tea and rain.';
  for(var i=0;i<picks.length;i++){if(picks[i][0].test(v.toLowerCase())){r=picks[i][1];break}}
  setTimeout(function(){say(r,'fg')},500)}
 $('send').onclick=ask;$('q').onkeydown=function(e){if(e.key==='Enter')ask()};
 
-/* Reader Wishes */
+/* Wishes */
 var wishes=[['A clean, funny campus romance set in Nigeria',48],['Fantasy with Yoruba mythology',35],['A mystery series with a female detective',22]];
-function drawWishes(){var h='';wishes.forEach(function(w,i){h+='<div class="wish"><span>'+w[0]+'</span><button class="vote" data-i="'+i+'" aria-label="Upvote wish">▲ '+w[1]+'</button></div>'});
- $('wishlist').innerHTML=h;
- Array.prototype.forEach.call(document.querySelectorAll('.vote'),function(b){b.onclick=function(){wishes[+b.dataset.i][1]++;drawWishes()}})}
+function drawWishes(){$('wishlist').innerHTML=wishes.map(function(w,i){return '<div class="wish"><span>'+w[0]+'</span><button class="vote" data-i="'+i+'" aria-label="Upvote wish">▲ '+w[1]+'</button></div>'}).join('');
+ all('.vote').forEach(function(b){b.onclick=function(){wishes[+b.dataset.i][1]++;drawWishes()}})}
 drawWishes();
 
 /* Community */
-var genres={Romance:'Currently chatting: “Which book made you cry this week?”',Thriller:'Currently chatting: “Who guessed the twist in chapter 12?”',Fantasy:'Currently chatting: “Best magic system you have read?”','African Stories':'Currently chatting: “Books that feel like home.”','Young Adult':'Currently chatting: “Your comfort re-read?”'};
-Object.keys(genres).forEach(function(g){var b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed','false');b.textContent=g;
- b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');$('room').textContent=g+' room. '+genres[g]};
- $('chips').appendChild(b)});
+var genres={Romance:'Chatting now: “Which book made you cry this week?”',Thriller:'Chatting now: “Who guessed the twist in chapter 12?”',Fantasy:'Chatting now: “Best magic system you have read?”','African Stories':'Chatting now: “Books that feel like home.”','Young Adult':'Chatting now: “Your comfort re-read?”'};
+Object.keys(genres).forEach(function(g){var b=document.createElement('button');b.className='chip';b.textContent=g;
+ b.onclick=function(){all('.chip').forEach(function(c){c.classList.remove('on')});b.classList.add('on');$('room').textContent=g+' room. '+genres[g]};$('chips').appendChild(b)});
 
-/* Waitlist (front-end only; connect a real backend in Phase 1) */
-$('join-btn').onclick=function(){var e=$('email').value.trim();
- $('joined').textContent=/^\S+@\S+\.\S+$/.test(e)?'Thank you! We will tell you the moment the doors open.':'Please enter a valid email address.'};
+/* Profile */
+$('buy').onclick=function(){coins+=100;$('coins').textContent=coins};
+$('copy').onclick=function(){try{navigator.clipboard.writeText($('ref').value)}catch(e){}$('copy').textContent='Copied ✓'};
+$('lite').onclick=function(){var on=$('lite').getAttribute('aria-pressed')!=='true';$('lite').setAttribute('aria-pressed',on);$('lite').textContent=on?'On':'Off'};
+$('join').onclick=function(){$('joined').textContent=/^\S+@\S+\.\S+$/.test($('email').value.trim())?'Thank you! We will tell you the moment the doors open.':'Please enter a valid email address.'};
+
+/* Once Upon a Year, opened by the button */
+var slides=['<h2>Once Upon a Year</h2><p class="sub">Your reading story, dearest reader.</p>','<div class="stat">42</div><h2>novels read</h2>','<div class="stat">Romance</div><h2>was your favourite genre</h2>','<div class="stat">♪</div><h2>Your reading song</h2><p class="sub">Candlelight Strings</p>','<h2>Share your year</h2><p class="sub">Send your story to friends.</p>'],si=0;
+function drawStory(){$('sbody').innerHTML=slides[si];$('bars').innerHTML=slides.map(function(s,i){return '<i class="'+(i<=si?'on':'')+'"></i>'}).join('');$('snext').textContent=si===slides.length-1?'Share':'Next'}
+$('yearbtn').onclick=function(){si=0;drawStory();$('story').classList.add('on')};
+$('snext').onclick=function(){if(si<slides.length-1){si++;drawStory()}else{$('snext').textContent='Link copied ✓'}};
+$('sclose').onclick=function(){$('story').classList.remove('on')};
 })();
-  <script>
-document.getElementById('enter').addEventListener('click', function(){
-  document.getElementById('splash').classList.add('hide');
-  // Remove it completely after the fade so you can click the site
-  setTimeout(function(){
-    document.getElementById('splash').style.display = 'none';
-  }, 800);
-});
 </script>
 </body>
-</html>
+  </html>
+                                                                                                         
