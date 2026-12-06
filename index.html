@@ -276,10 +276,9 @@ $('st-pub').onclick=function(){var msg=function(t){$('st-msg').textContent=t};
  p.then(function(r){if(r.error){msg(r.error.message);return}msg('Published! Find it in your Library. Pick the story above to add another chapter.');$('st-title').value='';$('st-ch').value='';$('st-text').value='';$('st-music').value='';loadBooks()})};
 
 /* Waitlist (saved in the database) */
-$('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('joined').textContent='Please enter a valid email address.';return}
- if(!sb){$('joined').textContent='Sorry, the waitlist is unavailable right now.';return}
- sb.from('waitlist').insert({email:e,role:$('wrole').value}).then(function(r){$('joined').textContent=!r.error?'You are on the list! We will email you at launch.':('REAL ERROR: ' + r.error.message + ' CODE: ' + r.error.code)})};
-
+$('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('joined').textContent='Hmm, that email looks a little lost... can you check it for our fairy?';return}
+ if(!sb){$('joined').textContent='Oh no! Our fairies are taking a little nap. Please try again in a moment.';return}
+ sb.from('waitlist').insert({email:e,role:$('wrole').value}).then(function(r){$('joined').textContent=!r.error?'✨ You are on the list! A little fairy just flew your email to our magic book. We will email you at launch.':(r.error.code==='23505'?'🧚 You are already on the list! Our fairy already has your name. Thank you!':'Oh no! The fairy tripped and dropped your email. Can you try again, pretty please?')})};
 /* Install as an app, and offline support */
 var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
 $('installbtn').onclick=function(){if(dp){dp.prompt();dp=null}else{$('installmsg').textContent='iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen.'}};
