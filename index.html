@@ -278,7 +278,7 @@ $('st-pub').onclick=function(){var msg=function(t){$('st-msg').textContent=t};
 /* Waitlist (saved in the database) */
 $('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('joined').textContent='Please enter a valid email address.';return}
  if(!sb){$('joined').textContent='Sorry, the waitlist is unavailable right now.';return}
- sb.from('waitlist').insert({email:e,role:$('wrole').value}).then(function(r){$('joined').textContent=!r.error?'You are on the list! We will email you at launch.':(r.error.code==='23505'?'You are already on the list. Thank you!':'Sorry, something went wrong. Please try again.')})};
+ sb.from('waitlist').insert({email:e,role:$('wrole').value}).then(function(r){$('joined').textContent=!r.error?'You are on the list! We will email you at launch.':('REAL ERROR: ' + r.error.message + ' CODE: ' + r.error.code)})};
 
 /* Install as an app, and offline support */
 var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
