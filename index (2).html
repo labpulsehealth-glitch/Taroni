@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taroni: Read. Write. Listen.</title>
+<meta name="description" content="Read novels, write your own, and listen while you read. Meet your Fairy Godmother.">
+<meta name="theme-color" content="#001129">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Taroni: Read. Write. Listen.">
+<meta property="og:description" content="Stories that sing. Read, write and listen, with a Fairy Godmother and a yearly recap of your reading life.">
+<meta property="og:image" content="https://taroni.netlify.app/assets/logo.jpg"><meta property="og:url" content="https://taroni.netlify.app/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--night:#001129;--deep:#00264D;--cyan:#35C9F5;--violet:#7A5AC1;--lav:#BFB4FB;--gold:#FED983;--ink:#F4FBFB;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0 0 .4em}
+.card{background:var(--deep);border:2px solid var(--lav);border-radius:14px;box-shadow:5px 5px 0 var(--violet);padding:18px;margin-bottom:20px}
+.btn{font:700 .95rem var(--sans);background:var(--gold);color:var(--night);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--violet);padding:10px 16px;cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--violet)}
+.btn.alt{background:var(--night);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sub{color:var(--lav)}
+#top{position:sticky;top:0;z-index:5;background:rgba(0,17,41,.95);border-bottom:2px solid var(--lav);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;justify-content:space-between;align-items:center}
+.brand{font:700 1.5rem var(--serif)}
+.view{display:none;max-width:720px;margin:0 auto;padding:20px 16px calc(120px + env(safe-area-inset-bottom))}
+.view.on{display:block}
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--deep);border-top:2px solid var(--lav);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#tabs button{background:none;border:0;color:var(--lav);font:600 .72rem var(--sans);padding:6px 8px;min-width:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+#tabs button .i{font-size:1.35rem}
+#tabs button.on{color:var(--gold)}
+#tabs #fairybtn{margin-top:-30px}
+#fairybtn .fa{width:66px;height:66px;border-radius:50%;border:3px solid var(--gold);box-shadow:3px 3px 0 var(--violet);background:#001129 url(assets/art.jpg) 42% 58%/270% no-repeat}
+.shelf{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+.book{background:none;border:0;color:var(--ink);text-align:left;padding:0;cursor:pointer}
+.cover{aspect-ratio:3/4;border:2px solid var(--lav);border-radius:10px;box-shadow:4px 4px 0 var(--violet);display:flex;align-items:flex-end;padding:10px;font:700 1.05rem var(--serif);color:var(--night);margin-bottom:8px}
+.pill{display:inline-block;background:var(--gold);color:var(--night);font:700 .72rem var(--sans);padding:2px 10px;border-radius:99px}
+.row{display:flex;gap:10px;align-items:center}
+.row.sp{justify-content:space-between}
+input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);padding:12px;border-radius:12px;border:2px solid var(--lav);background:var(--night);color:var(--ink)}
+#chat{height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.msg{padding:10px 14px;border-radius:12px;max-width:88%;border:2px solid var(--lav)}
+.me{align-self:flex-end;background:var(--violet)}.fg{align-self:flex-start;background:var(--deep);font-family:var(--serif);font-style:italic}
+.wish{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--lav)}
+.wish:last-child{border:0}
+.vote{background:none;color:var(--gold);border:2px solid var(--gold);border-radius:10px;padding:5px 12px;font:700 .9rem var(--sans);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{background:var(--night);color:var(--ink);border:2px solid var(--lav);border-radius:99px;padding:7px 14px;font:600 .9rem var(--sans);cursor:pointer}
+.chip.on{background:var(--lav);color:var(--night)}
+.stat{font:700 2.4rem var(--serif);color:var(--gold)}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--night);display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 18px 40px}
+.sheet.on{display:block}
+#reader p{font-family:var(--serif);line-height:1.8}
+#story{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;justify-content:center;text-align:center;padding:30px;background:linear-gradient(160deg,var(--night),var(--violet))}
+#story.on{display:flex}
+#bars{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;right:16px;display:flex;gap:6px}
+#bars i{flex:1;height:4px;border-radius:4px;background:rgba(244,251,251,.3)}#bars i.on{background:var(--gold)}
+#story h2{font-size:2.2rem}#story .stat{font-size:4rem}
+#splash{position:fixed;inset:0;z-index:50;background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .8s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash img{width:min(520px,88vw);-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);animation:fly 4.2s ease-in-out infinite}
+#splash h1{font-size:clamp(3rem,10vw,4.6rem);margin:0;background:linear-gradient(90deg,var(--cyan),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:rise 1.2s .9s forwards}
+#splash p{opacity:0;animation:rise 1.2s 1.5s forwards;color:var(--lav);margin:6px 0 22px}
+#splash .btn{opacity:0;animation:rise 1s 2.2s forwards}
+@keyframes fly{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-26px) rotate(-1.5deg)}50%{transform:translateY(0)}75%{transform:translateY(22px) rotate(1.5deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash img{animation:none}#splash h1,#splash p,#splash .btn{animation-duration:.01s;animation-delay:0s}}
+.sheet input,.sheet select,.sheet textarea,#qcard textarea,#v-community input,#v-community select{margin-bottom:10px}.link{background:none;border:0;color:var(--cyan);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+#lbody p{font-family:var(--serif);line-height:1.7}
+#repbox select,#repbox textarea{margin-bottom:10px}
+#reader{z-index:35}#rauth{text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="splash" role="dialog" aria-label="Welcome to Taroni">
+  <img src="assets/art.jpg" alt="A little fairy with headphones reading on a glowing open book as music swirls above it">
+  <h1>Taroni</h1><p>Read. Write. Listen.</p>
+  <button class="btn" id="enter">Enter the story</button>
+</div>
+
+<div id="top"><span class="brand">Taroni</span><span class="row"><button class="btn alt" id="bell" aria-label="Notifications">Alerts <span id="bn">0</span></button><button class="btn" id="yearbtn">✦ Once Upon a Year</button></span></div>
+
+<main>
+<section class="view on" id="v-home">
+  <h1>Stories that sing.</h1>
+  <p class="sub">Read, write and listen. Tap the fairy whenever you need a story.</p>
+  <button class="btn" data-go="profile" style="margin-bottom:20px">Join the waitlist</button>
+  <div class="card"><div class="row sp"><div><div class="stat" id="streak">5</div>day reading streak</div><span class="pill">Goal: 20 books</span></div></div>
+  <div class="card"><span class="pill">Contest</span><h3 style="margin-top:8px">The Love Letter Challenge</h3><p class="sub" style="margin:0 0 12px">Write a short romance. Top story wins ₦100,000, sponsored by a partner brand.</p><button class="btn" data-go="profile">See contests</button></div>
+  <div class="card" id="contcard" style="display:none"><h3>Continue reading</h3><p class="sub" id="contname" style="margin:0 0 12px"></p><button class="btn" id="contbtn">Continue</button></div>
+  <div class="card"><h3>Write your own story</h3><p class="sub" style="margin:0 0 12px">Publish, set prices and earn 70% of net.</p><button class="btn" id="openstudio">Open Author Studio</button></div>
+  <h3>Trending</h3><div class="shelf" id="trend"></div>
+</section>
+
+<section class="view" id="v-library"><h1>Library</h1><p class="sub">Tap a book to read it.</p>
+  <input id="lq" placeholder="Search title or author" aria-label="Search" style="margin-bottom:12px">
+  <div class="row" style="margin-bottom:16px"><select id="lg" aria-label="Genre"><option value="">All genres</option><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option></select><select id="ls" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">A to Z</option></select></div>
+  <div class="shelf" id="shelf"></div></section>
+
+<section class="view" id="v-fairy"><h1>Your Fairy Godmother</h1>
+  <div class="card"><div id="chat" aria-live="polite"></div>
+  <div class="row"><input id="q" placeholder="Tell her what you love…" aria-label="Message the Fairy Godmother"><button class="btn" id="send">Ask</button></div>
+  <p class="sub" style="font-size:.8rem;margin:10px 0 0">Prototype replies. The full build searches the real library.</p></div>
+</section>
+
+<section class="view" id="v-community"><h1>Find your people</h1>
+  <div class="chips" id="chips"></div><div class="card"><h3 id="roomname">Choose a genre room</h3><div id="posts"></div><div class="row"><input id="rin" placeholder="Say something kind…" aria-label="Message"><button class="btn" id="rsend">Post</button></div><p class="sub" style="font-size:.8rem;margin:10px 0 0">Demo: messages stay on this device until the real database is connected.</p></div>
+  <h3>Reader Wishes</h3><p class="sub">Can’t find it? Wish for it. Authors see what readers want.</p><div class="card"><input id="wtext" placeholder="I wish there was a story about…" maxlength="140" aria-label="Your wish"><select id="wgenre" aria-label="Genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option><option>Any genre</option></select><button class="btn" id="wpost">Post my wish</button><p class="sub" id="wmsg" style="margin:10px 0 0"></p></div>
+  <div class="card" id="wishlist"></div>
+</section>
+
+<section class="view" id="v-profile"><h1>You</h1>
+  <div class="card" id="auth"></div>
+  <div class="card" id="profcard" style="display:none"><h3>Your profile</h3><div class="row" style="margin-bottom:10px"><img id="avimg" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><input id="avfile" type="file" accept="image/*" aria-label="Profile photo"></div><input id="pname" placeholder="Display name" maxlength="40" style="margin-bottom:10px"><textarea id="pbio" rows="2" maxlength="160" placeholder="Short bio" style="margin-bottom:10px"></textarea><button class="btn" id="psave">Save profile</button><p class="sub" id="pmsg" style="margin:10px 0 0"></p></div>
+  <div class="card"><h3>Contact us</h3><input id="cname" placeholder="Your name" maxlength="60" style="margin-bottom:10px"><input id="cemail" type="email" placeholder="Your email" maxlength="120" style="margin-bottom:10px"><textarea id="cmsg" rows="3" maxlength="1000" placeholder="How can we help?" style="margin-bottom:10px"></textarea><input id="chp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px"><button class="btn" id="csend">Send message</button><p class="sub" id="cmsgout" style="margin:10px 0 0"></p></div>
+  <div class="card"><button class="link" data-legal="terms">Terms</button> · <button class="link" data-legal="privacy">Privacy</button> · <button class="link" data-legal="copyright">Copyright</button></div>
+  <div class="card"><h3>Install Taroni</h3><p class="sub" style="margin:0 0 12px">Add it to your home screen to open it like an app and read offline.</p><button class="btn" id="installbtn">Add to home screen</button><p class="sub" id="installmsg" style="margin:10px 0 0"></p></div>
+  <div class="card"><div class="row sp"><div><div class="stat" id="coins">120</div>coins</div><button class="btn alt" id="buy" disabled>Top-ups open at launch</button></div></div>
+  <div class="card"><h3>Invite a friend</h3><p class="sub" style="margin:0 0 12px">You both get 50 free coins.</p><div class="row"><input id="ref" readonly aria-label="Your invite link"><button class="btn" id="copy">Copy</button><button class="btn alt" id="rshare">Share</button></div><p class="sub" style="font-size:.8rem;margin:10px 0 0">Demo: bonus coins are checked on the real server in the full build.</p></div>
+  <div class="card" id="contests"></div>
+  <div class="card"><div class="row sp"><span>Read offline and save data</span><button class="btn alt" id="lite" aria-pressed="false">Off</button></div></div>
+  <div class="card"><h3>Join the waitlist</h3><p class="sub" style="margin:0 0 12px">Be first in when Taroni opens.</p><input id="wem" type="email" placeholder="Your email" aria-label="Email address" style="margin-bottom:10px"><select id="wrole" aria-label="I am a" style="margin-bottom:10px"><option>Reader</option><option>Writer</option><option>Both</option></select><button class="btn" id="join">Join the waitlist</button><p id="joined" class="sub" style="margin:10px 0 0"></p></div>
+</section>
+</main>
+
+<nav id="tabs" aria-label="Main">
+  <button data-go="home" class="on"><span class="i">⌂</span>Home</button>
+  <button data-go="library"><span class="i">▤</span>Library</button>
+  <button data-go="fairy" id="fairybtn" aria-label="Fairy Godmother"><span class="fa"></span></button>
+  <button data-go="community"><span class="i">☺</span>Community</button>
+  <button data-go="profile"><span class="i">★</span>You</button>
+</nav>
+
+<div class="sheet" id="reader">
+  <div class="row sp"><button class="btn alt" id="rclose">Back</button><span class="pill" id="rgenre"></span></div>
+  <h2 id="rtitle" style="margin-top:18px"></h2><p class="sub" id="rauth"></p>
+  <div class="row" style="flex-wrap:wrap;margin-bottom:14px"><button class="btn alt" id="fm">A−</button><button class="btn alt" id="fp">A+</button><button class="btn alt" id="music" aria-pressed="false">♪ Music: Off</button><button class="btn alt" id="save">Save offline</button></div>
+  <div class="chips" id="chlist"></div>
+  <div id="rtext"><p>The harmattan wind carried the scent of woodsmoke across the compound, and Ada paused at the gate, certain that tonight something would change.</p><p>Inside, the lamps were already lit. Somewhere beyond the wall, a violin began to play, soft as a secret.</p></div>
+  <div class="row" style="margin-top:20px;flex-wrap:wrap"><button class="btn" id="tip">Tip the author (20 coins)</button><button class="btn alt" id="quote">Share a quote</button><button class="btn alt" id="rep">Report</button></div>
+  <div class="card" id="repbox" style="display:none;margin-top:20px"><select id="rreason" aria-label="Reason"><option>Copyright or stolen content</option><option>Hate or harassment</option><option>Sexual content involving minors</option><option>Spam or scam</option><option>Other</option></select><textarea id="rnote" rows="2" maxlength="500" placeholder="Tell us more (optional)"></textarea><button class="btn" id="rsub">Send report</button><p class="sub" id="rmsg" style="margin:10px 0 0"></p></div>
+  <div class="card" id="qcard" style="display:none;margin-top:20px"><textarea id="qtext" rows="3" aria-label="Quote"></textarea><button class="btn" id="qmake">Make quote card</button><img id="qimg" alt="Your quote card" style="width:100%;margin-top:12px;border-radius:12px;display:none"><div class="row" style="margin-top:12px"><a class="btn" id="qdl" download="taroni-quote.png" style="display:none">Download</a><button class="btn alt" id="qshare" style="display:none">Share</button></div></div>
+</div>
+
+<div class="sheet" id="studio"><div class="row sp"><button class="btn alt" id="sclose2">Back</button><span class="pill">Author Studio</span></div>
+  <h2 style="margin-top:18px">Write a story</h2><p class="sub">Earnings so far: <b id="earn">0</b> coins (70% of net)</p>
+  <div id="stats"></div>
+  <select id="st-book" aria-label="Story"><option value="">New story</option></select><div id="mychs"></div><button class="btn alt" id="st-delbook" style="display:none;margin-bottom:10px">Delete this story</button><input id="st-title" placeholder="Story title (for a new story)" maxlength="80"><label class="sub" style="display:block;margin-bottom:10px">Cover image (new story, optional)<input type="file" id="st-cover" accept="image/*" style="margin-top:6px"></label><input id="st-ch" placeholder="Chapter title" maxlength="80"><select id="st-genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option></select>
+  <textarea id="st-text" rows="9" placeholder="Write your chapter…"></textarea>
+  <select id="st-price"><option value="0">Free</option><option value="10">10 coins (₦100)</option><option value="20">20 coins (₦200)</option><option value="30">30 coins (₦300)</option></select>
+  <label class="sub" style="display:block;margin-bottom:10px"><input type="checkbox" id="st-mature" style="width:auto;margin-right:8px">Contains mature themes (18+)</label>
+  <input id="st-music" placeholder="Music link, optional (https://…)"><button class="btn" id="st-pub">Publish</button><p class="sub" id="st-msg"></p></div>
+
+<div class="sheet" id="author"><div class="row sp"><button class="btn alt" id="aclose">Back</button><button class="btn" id="afollow" style="display:none">Follow</button></div>
+  <div class="row" style="margin:18px 0"><img id="aav" alt="Author photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><div><h2 id="aname" style="margin:0"></h2><p class="sub" id="abio" style="margin:6px 0 0"></p></div></div>
+  <h3>Stories</h3><div class="shelf" id="ashelf"></div></div>
+<div class="sheet" id="notes"><div class="row sp"><button class="btn alt" id="nclose">Back</button><button class="btn alt" id="nread">Mark all read</button></div><h2 style="margin-top:18px">Notifications</h2><div id="nlist"></div></div>
+<div class="sheet" id="legal"><div class="row sp"><button class="btn alt" id="lclose">Back</button></div><h2 id="ltitle" style="margin-top:18px"></h2><div id="lbody"></div></div>
+
+<div id="story" role="dialog" aria-label="Once Upon a Year"><div id="bars"></div><div id="sbody"></div><button class="btn" id="snext" style="align-self:center;margin-top:30px">Next</button><button class="btn alt" id="sclose" style="align-self:center;margin-top:12px">Close</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var SB_URL='https://xitkuqnwsfcltvocaagh.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhpdGt1cW53c2ZjbHR2b2NhYWdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTc3OTEsImV4cCI6MjExMTg3Mzc5MX0.vcwFeApUyR1RLtoHBqoVhLntc0Z1BUHb8PdbAEZrRP4';
+var store=function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},save=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+var sb=null,user=null,prof=null,books=[],cur=null,chs=[],curCh=null,fs=18,curText='',room=null,wl=[],cl=[],ent=[],link='';
+try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+var AID=store('tr-aid',null);if(!AID){AID=Math.random().toString(36).slice(2)+Date.now().toString(36);save('tr-aid',AID)}
+function track(n){try{if(sb)sb.from('events').insert({anon_id:AID,name:n,path:location.pathname.slice(0,100)}).then(function(){})}catch(e){}}
+var COLS=['#7A5AC1,#35C9F5','#BFB4FB,#7A5AC1','#35C9F5,#BFB4FB','#FED983,#7A5AC1'];
+var SAMPLE='The harmattan wind carried the scent of woodsmoke across the compound, and Ada paused at the gate, certain that tonight something would change.\n\nInside, the lamps were already lit. Somewhere beyond the wall, a violin began to play, soft as a secret.';
+var base=[['Harmattan Hearts','Romance','Ada N.',COLS[0],'',0,'',null,null],['Lagos After Midnight','Thriller','Tolu B.',COLS[1],'',0,'',null,null],['The Moon Keeper of Ife','Fantasy','Seyi O.',COLS[2],'',0,'',null,null],['Between Two Rivers','African Stories','Chika E.',COLS[3],'',0,'',null,null]];
+books=base;
+function name(){return prof&&prof.display_name?prof.display_name:'Reader'}
+function mine(){return user?books.filter(function(b){return b[8]===user.id}):[]}
+/* Splash */
+var sp=$('splash');
+function closeSplash(){sp.classList.add('hide');setTimeout(function(){sp.style.display='none'},900)}
+$('enter').onclick=closeSplash;sp.onclick=closeSplash;setTimeout(closeSplash,7000);
+
+/* Bottom tabs */
+function go(v){track('tab_'+v);all('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});all('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.go===v)});window.scrollTo(0,0)}
+all('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+
+
+/* Library and reader */
+function shelf(el,list){el.innerHTML=list.map(function(b,i){return '<button class="book" data-b="'+i+'"><div class="cover" style="'+(b[10]?'background:linear-gradient(transparent 50%,rgba(0,17,41,.9)),url(\''+encodeURI(b[10]).replace(/'/g,'%27')+'\') center/cover;color:#F4FBFB':'background:linear-gradient(150deg,'+b[3]+')')+'">'+esc(b[0])+'</div><span class="pill">'+esc(b[1])+'</span>'+(b[9]?' <span class="pill">18+</span>':'')+' <span class="sub">'+esc(b[2])+'</span></button>'}).join('');
+ all('#'+el.id+' .book').forEach(function(x){x.onclick=function(){openBook(list[+x.dataset.b])}})}
+function redraw(){var q=$('lq').value.trim().toLowerCase(),g=$('lg').value,s=$('ls').value,l=books.filter(function(b){return(!g||b[1]===g)&&(!q||(b[0]+' '+b[2]).toLowerCase().indexOf(q)>-1)});
+ if(s==='old')l=l.slice().reverse();if(s==='az')l=l.slice().sort(function(a,b){return a[0].localeCompare(b[0])});
+ shelf($('shelf'),l);shelf($('trend'),books.slice(0,2));if(!l.length)$('shelf').innerHTML='<p class="sub">No stories match.</p>'}
+$('lq').oninput=redraw;$('lg').onchange=redraw;$('ls').onchange=redraw;
+function loadBooks(){if(!sb){redraw();return}
+ sb.from('books').select('id,title,genre,author_name,author_id,mature,cover_url').order('created_at',{ascending:false}).then(function(r){
+  books=(!r.error&&r.data&&r.data.length)?r.data.map(function(b,i){return [b.title,b.genre||'',b.author_name||'Author',COLS[i%4],'',0,'',b.id,b.author_id,b.mature,b.cover_url]}):base;redraw();fillStudio();loadCont()}).catch(function(){books=base;redraw()})}
+function day(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function touch(){if(user&&sb){sb.rpc('touch_streak').then(function(r){if(!r.error)$('streak').textContent=r.data});return}
+ var s=store('tr-streak',{n:0,d:''}),t=new Date(),y=new Date(t.getTime()-864e5);if(s.d!==day(t)){s.n=(s.d===day(y))?s.n+1:1;s.d=day(t);save('tr-streak',s)}$('streak').textContent=s.n}
+$('streak').textContent=store('tr-streak',{n:0}).n;
+function setBody(t){curText=t;$('rtext').innerHTML=t.split(/\n+/).map(function(p){return '<p>'+esc(p)+'</p>'}).join('');$('qtext').value=(t.split(/\n+/).pop().split(/(?<=[.!?])\s/).pop()||'').slice(0,200)}
+function drawChs(){$('chlist').innerHTML=chs.map(function(c,i){return '<button class="chip'+(i===curCh?' on':'')+'" data-ch="'+i+'">'+c.n+(c.price?' · '+c.price+' coins':'')+'</button>'}).join('');all('[data-ch]').forEach(function(x){x.onclick=function(){showCh(+x.dataset.ch)}})}
+function showCh(i){curCh=i;drawChs();var c=chs[i];$('qimg').style.display='none';$('save').textContent='Save offline';
+ if(c.local){setBody(SAMPLE);return}
+ var sv=store('ch:'+c.id,null);if(sv){setBody(sv);return}
+ sb.from('chapters').select('content,music_url').eq('id',c.id).single().then(function(r){
+  if(r.data){cur[6]=r.data.music_url||'';setBody(r.data.content);track('read_chapter');if(user){sb.rpc('log_read',{p_chapter:c.id});if(cur[7])sb.from('bookmarks').upsert({user_id:user.id,book_id:cur[7],chapter_id:c.id,updated_at:new Date().toISOString()})}return}
+  $('rtext').innerHTML='<p class="sub">This chapter costs '+c.price+' coins.</p><button class="btn" id="unl">Unlock ('+c.price+' coins)</button><p class="sub" id="umsg"></p>';
+  $('unl').onclick=function(){if(!user){$('umsg').textContent='Please sign in first (You tab).';return}
+   sb.rpc('unlock_chapter',{p_chapter:c.id}).then(function(x){if(x.error){$('umsg').textContent=x.error.message}else{loadProfile();showCh(i)}})}})}
+function openBook(b){track('open_book');cur=b;chs=[];curCh=null;$('rtitle').textContent=b[0];$('rgenre').textContent=b[1];$('rauth').textContent='by '+b[2];$('qcard').style.display='none';$('repbox').style.display='none';$('qimg').style.display='none';touch();$('reader').classList.add('on');$('reader').scrollTop=0;
+ if(!b[7]){chs=[{n:1,local:true}];showCh(0);return}
+ $('rtext').innerHTML='<p class="sub">Loading…</p>';
+ sb.from('chapter_index').select('id,number,title,price_coins').eq('book_id',b[7]).order('number').then(function(r){chs=(r.data||[]).map(function(c){return {id:c.id,n:c.number,title:c.title,price:c.price_coins}});drawChs();if(!chs.length){$('rtext').innerHTML='<p class="sub">No chapters yet.</p>';return}
+  if(!user){showCh(0);return}
+  sb.from('bookmarks').select('chapter_id').eq('user_id',user.id).eq('book_id',b[7]).then(function(x){var i=0;if(x.data&&x.data[0]){var k=chs.findIndex(function(c){return c.id===x.data[0].chapter_id});if(k>-1)i=k}showCh(i)})})}
+$('rclose').onclick=function(){$('reader').classList.remove('on')};
+function size(d){fs=Math.max(14,Math.min(28,fs+d));$('rtext').style.fontSize=fs+'px'}
+$('fm').onclick=function(){size(-2)};$('fp').onclick=function(){size(2)};size(0);
+$('music').onclick=function(){if(cur&&cur[6]){if(user&&chs[curCh]&&chs[curCh].id)sb.rpc('log_music',{p_chapter:chs[curCh].id});window.open(cur[6],'_blank','noopener');return}var on=$('music').getAttribute('aria-pressed')!=='true';$('music').setAttribute('aria-pressed',on);$('music').textContent=on?'♪ Now playing: Candlelight Strings':'♪ Music: Off'};
+$('save').onclick=function(){var c=chs[curCh];if(c&&c.id&&curText){save('ch:'+c.id,curText);$('save').textContent='Saved offline ✓'}else if(c&&c.local){$('save').textContent='Saved offline ✓'}};
+$('tip').onclick=function(){$('tip').textContent='Tips open at launch'};
+$('quote').onclick=function(){$('qcard').style.display='block';$('qmake').click()};
+$('qmake').onclick=function(){var c=document.createElement('canvas');c.width=c.height=1080;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#001129');g.addColorStop(1,'#7A5AC1');x.fillStyle=g;x.fillRect(0,0,1080,1080);x.strokeStyle='#FED983';x.lineWidth=8;x.strokeRect(50,50,980,980);
+ x.fillStyle='#F4FBFB';x.font='italic 62px Georgia,serif';x.textAlign='center';
+ var words=('“'+($('qtext').value.trim().slice(0,200)||'Read. Write. Listen.')+'”').split(' '),lines=[],l='';words.forEach(function(w){var t=l?l+' '+w:w;if(x.measureText(t).width>820&&l){lines.push(l);l=w}else l=t});lines.push(l);
+ var y=520-(lines.length-1)*42;lines.forEach(function(s,i){x.fillText(s,540,y+i*84)});
+ x.font='36px Georgia,serif';x.fillStyle='#FED983';x.fillText(cur?cur[0]+' · '+cur[2]:'',540,900);x.font='bold 46px Georgia,serif';x.fillText('Taroni',540,985);
+ var u=c.toDataURL('image/png');$('qimg').src=u;$('qimg').style.display='block';$('qdl').href=u;$('qdl').style.display='inline-block';$('qshare').style.display='inline-block';
+ $('qshare').onclick=function(){c.toBlob(function(bl){var f=new File([bl],'taroni-quote.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:'Read on Taroni'}).catch(function(){});else $('qdl').click()})}};
+
+/* Fairy Godmother: free, searches the real library */
+var GM={Romance:/romanc|love|slow|heart|kiss/,Thriller:/thrill|myster|crime|suspens|scandal|detective/,Fantasy:/fantas|magic|myth|fairy|dragon/,'African Stories':/afric|naij|lagos|home|yoruba|igbo|hausa/};
+function say(t,c,b){var d=document.createElement('div');d.className='msg '+c;d.textContent=t;if(b){var k=document.createElement('button');k.className='btn';k.style.cssText='display:block;margin-top:8px';k.textContent='Read “'+b[0]+'”';k.onclick=function(){openBook(b)};d.appendChild(k)}$('chat').appendChild(d);$('chat').scrollTop=1e5}
+say('Dearest gentle reader, what tale shall quicken your heart this season?','fg');
+function ask2(){var v=$('q').value.trim();if(!v)return;track('fairy_ask');say(v,'me');$('q').value='';var low=v.toLowerCase(),g=null;
+ if(/writ|author|publish/.test(low)){setTimeout(function(){say('A writer in our midst! The Author Studio awaits you on the Home page.','fg')},500);return}
+ for(var k in GM){if(GM[k].test(low))g=k}
+ var pool=g?books.filter(function(b){return b[1]===g}):books,pick=pool.length?pool[Math.floor(Math.random()*pool.length)]:null,r;
+ if(g&&pick)r='How delightful! Pray, allow me to propose this '+g.toLowerCase()+' tale, dear reader.';
+ else if(g)r='Alas, no such tale graces our shelves yet. Post a wish, and the authors shall hear you!';
+ else{r='How delightfully mysterious! Allow me to surprise you with this tale.';pick=books[Math.floor(Math.random()*books.length)]}
+ setTimeout(function(){say(r,'fg',pick)},500)}
+function ask(){var v=$('q').value.trim();if(!v)return;
+ var done=function(ok){if(ok)ask2();else{say(v,'me');$('q').value='';say('Dearest gentle reader, even fairies must rest. My wishes for today are spent. Pray return tomorrow!','fg')}};
+ if(user&&sb){sb.rpc('fairy_use',{p_limit:15}).then(function(r){done(r.error?true:!!(r.data&&r.data.allowed))})}
+ else{var k='fu-'+day(new Date()),n=store(k,0);if(n>=5){done(false);return}save(k,n+1);done(true)}}
+$('send').onclick=ask;$('q').onkeydown=function(e){if(e.key==='Enter')ask()};
+
+/* Reader Wishes (shared) */
+function loadWishes(){if(!sb)return;sb.from('wishes').select('id,text,genre,votes').order('votes',{ascending:false}).limit(50).then(function(r){wl=r.data||[];drawWishes()})}
+function drawWishes(){$('wishlist').innerHTML=wl.length?wl.map(function(w,i){return '<div class="wish"><span>'+esc(w.text)+'<br><span class="pill">'+esc(w.genre||'Any genre')+'</span></span><span class="row"><button class="vote" data-v="'+i+'" aria-label="Upvote wish">▲ '+w.votes+'</button><button class="vote" data-w="'+i+'">Write this</button></span></div>'}).join(''):'<p class="sub" style="margin:0">No wishes yet. Be the first!</p>';
+ all('[data-v]').forEach(function(b){b.onclick=function(){if(!user){$('wmsg').textContent='Please sign in first (You tab).';return}sb.rpc('vote_wish',{p_wish:wl[+b.dataset.v].id}).then(function(r){$('wmsg').textContent=r.error?r.error.message:'';loadWishes()})}});
+ all('[data-w]').forEach(function(b){b.onclick=function(){var w=wl[+b.dataset.w];$('st-genre').value=w.genre==='Any genre'?'Romance':w.genre;openStudio('Writing for the wish: “'+w.text+'”')}})}
+$('wpost').onclick=function(){var t=$('wtext').value.trim().slice(0,140);if(t.length<8){$('wmsg').textContent='Please describe your wish in a few more words.';return}
+ if(!user){$('wmsg').textContent='Please sign in first (You tab).';return}
+ sb.from('wishes').insert({user_id:user.id,text:t,genre:$('wgenre').value,author_name:name()}).then(function(r){if(r.error){$('wmsg').textContent=r.error.message;return}$('wtext').value='';$('wmsg').textContent='Your wish is posted. Authors can see it and write it.';loadWishes()})};
+
+/* Community rooms (shared) */
+var GEN=['Romance','Thriller','Fantasy','African Stories','Young Adult'];
+function loadRoom(){if(!room||!sb)return;$('roomname').textContent=room+' room';
+ sb.from('posts').select('id,author_name,body').eq('genre',room).order('created_at',{ascending:false}).limit(30).then(function(r){var p=(r.data||[]).reverse();
+  $('posts').innerHTML=p.length?p.map(function(m){return '<p style="margin:0 0 8px"><b>'+esc(m.author_name||'Reader')+':</b> '+esc(m.body)+' <button class="link" style="font-size:.75rem" data-rp="'+m.id+'">Report</button></p>'}).join(''):'<p class="sub" style="margin:0 0 8px">Be the first to say hello.</p>';
+  all('[data-rp]').forEach(function(x){x.onclick=function(){if(!user){x.textContent='Sign in to report';return}sb.from('reports').insert({user_id:user.id,target_type:'post',target_id:x.dataset.rp,reason:'Community post'}).then(function(){x.textContent='Reported ✓'})}})})}
+GEN.forEach(function(g){var b=document.createElement('button');b.className='chip';b.textContent=g;b.onclick=function(){room=g;all('#chips .chip').forEach(function(c){c.classList.remove('on')});b.classList.add('on');loadRoom()};$('chips').appendChild(b)});
+$('rsend').onclick=function(){var v=$('rin').value.trim();if(!room){$('roomname').textContent='Pick a genre room first';return}if(!v)return;
+ if(!user){$('roomname').textContent='Sign in (You tab) to post';return}
+ sb.from('posts').insert({genre:room,user_id:user.id,author_name:name(),body:v.slice(0,300)}).then(function(r){if(r.error){$('roomname').textContent=r.error.message;return}$('rin').value='';loadRoom()})};
+
+/* Account, coins, referrals */
+function authUI(){$('auth').innerHTML=user?'<h3>Signed in</h3><p class="sub" style="margin:0 0 12px">'+esc(user.email)+'</p><button class="btn alt" id="so">Sign out</button>':'<h3>Sign in to Taroni</h3><p class="sub" style="margin:0 0 12px">We email you a link. No password.</p><input id="em" type="email" placeholder="Your email" aria-label="Email address" style="margin-bottom:10px"><button class="btn" id="si">Send sign-in link</button><p class="sub" style="font-size:.8rem;margin:10px 0 0">By signing in you agree to our <button class="link" data-legal="terms">Terms</button> and <button class="link" data-legal="privacy">Privacy Policy</button>.</p><p class="sub" id="am" style="margin:10px 0 0"></p>';
+ if(!sb){$('auth').innerHTML='<p class="sub" style="margin:0">Sign-in is unavailable right now.</p>';return}
+ if(user){$('so').onclick=function(){sb.auth.signOut()}}else{$('si').onclick=function(){var e=$('em').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('am').textContent='Please enter a valid email.';return}
+  track('signin_sent');sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){$('am').textContent=r.error?r.error.message:'Check your email for the sign-in link.'})}}}
+function refUI(){var c=prof&&prof.referral_code;link=c?location.origin+location.pathname+'?ref='+c:'';$('ref').value=link||'Sign in to get your invite link'}
+function loadProfile(){if(!user||!sb){prof=null;$('coins').textContent='0';refUI();fillProf();return Promise.resolve()}
+ return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio').eq('id',user.id).single().then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=prof.streak_days}fillProf();refUI()})}
+function redeemRef(){var m=location.search.match(/ref=([\w-]+)/);if(m){save('tr-pending-ref',m[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ var p=store('tr-pending-ref',null);if(p&&user&&sb){sb.rpc('redeem_referral',{p_code:p}).then(function(){save('tr-pending-ref',null);loadProfile()})}}
+$('copy').onclick=function(){if(!link)return;try{navigator.clipboard.writeText(link)}catch(e){}$('copy').textContent='Copied ✓'};
+$('rshare').onclick=function(){if(!link)return;if(navigator.share)navigator.share({title:'Taroni',text:'Join me on Taroni and get 50 free coins.',url:link}).catch(function(){});else $('copy').click()};
+$('lite').onclick=function(){var on=$('lite').getAttribute('aria-pressed')!=='true';$('lite').setAttribute('aria-pressed',on);$('lite').textContent=on?'On':'Off'};
+$('coins').textContent='0';
+
+/* Contests (shared) */
+function loadContests(){if(!sb)return;sb.from('contests').select('id,title,prize').then(function(r){cl=r.data||[];return user?sb.from('contest_entries').select('contest_id').eq('user_id',user.id):{data:[]}}).then(function(r){ent=(r.data||[]).map(function(x){return x.contest_id});drawContests()})}
+function drawContests(){$('contests').innerHTML='<h3>Contests</h3>'+(cl.length?cl.map(function(c,i){var e=ent.indexOf(c.id)>-1;return '<div class="wish"><span><b>'+esc(c.title)+'</b> <span class="pill">Sponsored</span><br><span class="sub">Prize: '+esc(c.prize||'')+'</span></span><button class="vote" data-c="'+i+'">'+(e?'Entered ✓':'Enter')+'</button></div>'}).join(''):'<p class="sub" style="margin:0">No contests right now.</p>');
+ all('[data-c]').forEach(function(b){b.onclick=function(){if(!user){openStudio('Please sign in first (You tab).');return}var m=mine();if(!m.length){openStudio('Publish a story first, then enter the contest.');return}
+  sb.from('contest_entries').insert({contest_id:cl[+b.dataset.c].id,user_id:user.id,book_id:m[0][7]}).then(function(){loadContests()})}})}
+
+/* Author Studio (multi-chapter, saved to the database) */
+function fillStudio(){$('st-book').innerHTML='<option value="">New story</option>'+mine().map(function(b){return '<option value="'+b[7]+'">Add chapter to: '+esc(b[0])+'</option>'}).join('')}
+function openStudio(msg){$('st-msg').textContent=msg||'';fillStudio();loadMyChs();$('earn').textContent='0';$('stats').innerHTML='';$('studio').classList.add('on');$('studio').scrollTop=0;
+ if(!user||!sb)return;
+ sb.from('author_earnings').select('coins').eq('author_id',user.id).then(function(r){$('earn').textContent=(r.data||[]).reduce(function(a,x){return a+x.coins},0)});
+ sb.rpc('author_stats').then(function(r){var s=r.data||[];$('stats').innerHTML=s.length?'<div class="card"><h3>Your stories</h3>'+s.map(function(x){return '<div class="wish"><span><b>'+esc(x.title)+'</b></span><span class="sub">'+x.reads+' reads · '+x.unlocks+' unlocks · '+x.coins+' coins</span></div>'}).join('')+'</div>':''})}
+$('openstudio').onclick=function(){openStudio()};$('sclose2').onclick=function(){$('studio').classList.remove('on')};
+$('st-pub').onclick=function(){var msg=function(t){$('st-msg').textContent=t};
+ if(!user){msg('Please sign in first (You tab).');return}
+ var bid=$('st-book').value,t=$('st-title').value.trim(),ct=$('st-ch').value.trim()||'Chapter',x=$('st-text').value.trim(),mu=$('st-music').value.trim(),price=+$('st-price').value;
+ if((!bid&&!t)||x.length<20){msg('Add a title (for a new story) and a few lines of text.');return}
+ if(mu&&!/^https?:\/\//.test(mu)){msg('The music link must start with https://');return}
+ if(editId){sb.from('chapters').update({title:ct,content:x,price_coins:price,music_url:mu||null}).eq('id',editId).then(function(r){msg(r.error?r.error.message:'Changes saved.');if(!r.error){editId=null;$('st-pub').textContent='Publish';loadMyChs()}});return}
+ var addCh=function(id){return sb.from('chapters').select('number').eq('book_id',id).order('number',{ascending:false}).limit(1).then(function(r){var n=(r.data&&r.data[0]?r.data[0].number:0)+1;return sb.from('chapters').insert({book_id:id,number:n,title:ct,content:x,price_coins:price,music_url:mu||null})})};
+ var mk=function(url){return sb.from('books').insert({author_id:user.id,title:t,genre:$('st-genre').value,synopsis:x.slice(0,140),author_name:name(),mature:$('st-mature').checked,cover_url:url||null}).select('id').single().then(function(r){if(r.error)return r;return addCh(r.data.id)})};
+ var cf=$('st-cover').files[0],p=bid?addCh(bid):(cf?upImg('covers',cf,600).then(mk):mk(null));
+ msg('Publishing…');p=p.catch(function(e){return {error:{message:'Image upload failed: '+(e&&e.message||e)}}});
+ p.then(function(r){if(r.error){msg(r.error.message);return}msg('Published! Find it in your Library. Pick the story above to add another chapter.');$('st-title').value='';$('st-ch').value='';$('st-text').value='';$('st-music').value='';loadBooks()})};
+
+/* Waitlist (saved in the database) */
+$('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('joined').textContent='Please enter a valid email address.';return}
+ if(!sb){$('joined').textContent='Sorry, the waitlist is unavailable right now.';return}
+ sb.from('waitlist').insert({email:e,role:$('wrole').value}).then(function(r){if(!r.error)track('waitlist_join');$('joined').textContent=!r.error?'You are on the list! We will email you at launch.':(r.error.code==='23505'?'You are already on the list. Thank you!':'Sorry, something went wrong. Please try again.')})};
+
+/* Legal pages and reporting */
+var CONTACT='ayoolanipekunfaith@gmail.com';
+var LEGAL={terms:['Terms of Use',['Welcome to Taroni. By using Taroni you agree to these terms. If you do not agree, please do not use the service.','Age. You must be 16 or older. Stories marked 18+ are for adults only.','Your account. Keep your sign-in email secure. You are responsible for what you post.','Your stories. You own your work. By publishing on Taroni you allow us to display it on the platform and to promote it. You can remove your work at any time.','What you must not post. Content you do not have the right to share, including copyrighted books or songs; hate speech, harassment or threats; sexual content involving minors; content that promotes violence; spam or scams.','Music. Link to songs only through official music services, or use royalty-free music or your own originals. Do not upload copyrighted music.','Coins and payments. Coins unlock chapters and cannot be exchanged for cash. Authors receive 70% of net revenue from their chapters, after payment-provider fees. Payouts begin when payments launch.','Moderation. We may remove content or accounts that break these terms or the law.','Early access. Taroni is provided as it is while we are in early access, and we do not promise uninterrupted service.','Changes and law. We may update these terms. They are governed by the laws of Nigeria.','Contact: '+CONTACT]],
+privacy:['Privacy Policy',['What we collect. Your email address, display name, what you read (chapters, minutes and genres), the stories, wishes and messages you post, your coin balance and streak, basic technical data, and anonymous usage statistics (which pages are opened) tied to a random ID in your browser, not to your name.','Why. To sign you in, show your library, track streaks, build your Once Upon a Year recap, pay authors, keep the community safe and improve Taroni.','Who sees it. Your display name and what you post are visible to other readers. Your reading history is private to you. Authors see totals for their own stories, not who read them.','Where it is kept. With our service providers, including Supabase (database and sign-in) and Netlify (website hosting). We do not sell your data.','Your choices. You can ask us to access, correct or delete your data by emailing '+CONTACT+'. We aim to handle personal data in line with the Nigeria Data Protection Act 2023.','Age. Taroni is for people aged 16 and over.','Storage. We use your browser’s storage to keep you signed in and to save chapters for offline reading.']],
+copyright:['Copyright and Takedown',['Taroni respects the rights of authors and artists. Only post stories and music you created or have permission to share.','To report infringement, email '+CONTACT+' with: your name and contact details; the link to the content; the work you say it infringes, with proof that you own or represent it; and a statement that you believe in good faith the use is not authorised.','We review reports promptly, may remove the content while we check, and will tell the person who posted it. They can reply if they believe it was removed by mistake.','People who repeatedly infringe will lose their accounts.','You can also use the Report button on any story.']]};
+function openLegal(k){var d=LEGAL[k];$('ltitle').textContent=d[0];$('lbody').innerHTML=d[1].map(function(p){return '<p>'+esc(p)+'</p>'}).join('');$('legal').classList.add('on');$('legal').scrollTop=0}
+document.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('[data-legal]'):null;if(t)openLegal(t.dataset.legal)});
+$('lclose').onclick=function(){$('legal').classList.remove('on')};
+$('rep').onclick=function(){$('repbox').style.display='block';$('rmsg').textContent=''};
+$('rsub').onclick=function(){if(!user){$('rmsg').textContent='Please sign in first (You tab).';return}if(!cur||!cur[7]){$('rmsg').textContent='This sample story cannot be reported.';return}
+ sb.from('reports').insert({user_id:user.id,target_type:'book',target_id:cur[7],reason:$('rreason').value,note:$('rnote').value.trim().slice(0,500)||null}).then(function(r){$('rmsg').textContent=r.error?r.error.message:'Thank you. We will review this report.';if(!r.error)$('rnote').value=''})};
+
+/* Chapter editing, images, profiles, author pages, notifications, contact */
+var editId=null;
+function upImg(bucket,file,w){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var s=Math.min(1,w/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ c.toBlob(function(bl){var path=user.id+'/'+Date.now()+'.jpg';sb.storage.from(bucket).upload(path,bl,{contentType:'image/jpeg',upsert:true}).then(function(r){if(r.error){rej(r.error);return}res(sb.storage.from(bucket).getPublicUrl(path).data.publicUrl)})},'image/jpeg',.85)};im.onerror=function(){rej(new Error('Could not read that image'))};im.src=u})}
+function loadMyChs(){var bid=$('st-book').value;$('mychs').innerHTML='';$('st-delbook').style.display=bid?'inline-block':'none';editId=null;$('st-pub').textContent='Publish';if(!bid||!sb)return;
+ sb.from('chapters').select('id,number,title,content,price_coins,music_url').eq('book_id',bid).order('number').then(function(r){var l=r.data||[];
+  $('mychs').innerHTML=l.length?'<div class="card"><h3>Chapters</h3>'+l.map(function(c,i){return '<div class="wish"><span>'+c.number+'. '+esc(c.title)+'</span><span class="row"><button class="vote" data-ec="'+i+'">Edit</button><button class="vote" data-dc="'+i+'">Delete</button></span></div>'}).join('')+'</div>':'';
+  all('[data-ec]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.ec];editId=c.id;$('st-ch').value=c.title;$('st-text').value=c.content;$('st-price').value=String(c.price_coins);$('st-music').value=c.music_url||'';$('st-pub').textContent='Save changes';$('st-msg').textContent='Editing chapter '+c.number}});
+  all('[data-dc]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.dc];if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return}
+   sb.from('chapters').delete().eq('id',c.id).then(function(x){$('st-msg').textContent=x.error?x.error.message:'Chapter deleted.';loadMyChs()})}})})}
+$('st-book').onchange=loadMyChs;
+$('st-delbook').onclick=function(){var bid=$('st-book').value,d=$('st-delbook');if(!bid)return;if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='Tap again to delete the whole story';return}
+ sb.from('books').delete().eq('id',bid).then(function(x){$('st-msg').textContent=x.error?x.error.message:'Story deleted.';d.dataset.arm='';d.textContent='Delete this story';loadBooks();setTimeout(loadMyChs,500)})};
+
+function fillProf(){$('profcard').style.display=user&&prof?'block':'none';if(prof){$('pname').value=prof.display_name||'';$('pbio').value=prof.bio||'';$('avimg').src=prof.avatar_url||'assets/icon-192.png'}}
+$('psave').onclick=function(){var m=function(t){$('pmsg').textContent=t},nm=$('pname').value.trim().slice(0,40);if(!nm){m('Please enter a display name.');return}
+ var go=function(url){var u={display_name:nm,bio:$('pbio').value.trim().slice(0,160)};if(url)u.avatar_url=url;return sb.from('profiles').update(u).eq('id',user.id).then(function(r){m(r.error?r.error.message:'Profile saved.');if(!r.error)loadProfile()})};
+ var f=$('avfile').files[0];(f?upImg('avatars',f,256).then(go):go(null)).catch(function(e){m('Photo upload failed: '+(e.message||e))})};
+
+function setFollow(id,on){$('afollow').textContent=on?'Following ✓':'Follow';$('afollow').onclick=function(){(on?sb.from('follows').delete().eq('follower_id',user.id).eq('author_id',id):sb.from('follows').insert({follower_id:user.id,author_id:id})).then(function(){setFollow(id,!on)})}}
+function openAuthor(id,nm){if(!id)return;$('aname').textContent=nm;$('abio').textContent='';$('aav').src='assets/icon-192.png';$('afollow').style.display='none';$('author').classList.add('on');$('author').scrollTop=0;
+ shelf($('ashelf'),books.filter(function(b){return b[8]===id}));if(!sb)return;
+ sb.from('public_profiles').select('display_name,bio,avatar_url').eq('id',id).single().then(function(r){if(r.data){$('aname').textContent=r.data.display_name||nm;$('abio').textContent=r.data.bio||'';if(r.data.avatar_url)$('aav').src=r.data.avatar_url}});
+ if(user&&user.id!==id){$('afollow').style.display='inline-block';sb.from('follows').select('author_id').eq('follower_id',user.id).eq('author_id',id).then(function(r){setFollow(id,(r.data||[]).length>0)})}}
+$('aclose').onclick=function(){$('author').classList.remove('on')};
+$('rauth').onclick=function(){if(cur&&cur[8]){$('reader').classList.remove('on');openAuthor(cur[8],cur[2])}};
+
+function loadCont(){$('contcard').style.display='none';if(!user||!sb)return;sb.from('bookmarks').select('book_id').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(1).then(function(r){var id=r.data&&r.data[0]&&r.data[0].book_id,b=books.filter(function(x){return x[7]===id})[0];if(b){$('contname').textContent=b[0];$('contcard').style.display='block';$('contbtn').onclick=function(){openBook(b)}}})}
+
+var notes=[];
+function drawNotes(){$('bn').textContent=notes.filter(function(x){return !x.is_read}).length;$('nlist').innerHTML=notes.length?notes.map(function(x,i){return '<div class="wish"><span'+(x.is_read?' class="sub"':'')+'>'+esc(x.text)+'</span><button class="vote" data-n="'+i+'">Open</button></div>'}).join(''):'<p class="sub">No notifications yet. Follow authors to hear about new chapters.</p>';
+ all('[data-n]').forEach(function(b){b.onclick=function(){var x=notes[+b.dataset.n],bk=books.filter(function(y){return y[7]===x.book_id})[0];sb.from('notifications').update({is_read:true}).eq('id',x.id).then(loadNotes);$('notes').classList.remove('on');if(bk)openBook(bk)}})}
+function loadNotes(){if(!user||!sb){notes=[];drawNotes();return}sb.from('notifications').select('id,text,book_id,is_read').order('created_at',{ascending:false}).limit(30).then(function(r){notes=r.data||[];drawNotes()})}
+$('bell').onclick=function(){$('notes').classList.add('on');loadNotes()};$('nclose').onclick=function(){$('notes').classList.remove('on')};
+$('nread').onclick=function(){if(user)sb.from('notifications').update({is_read:true}).eq('user_id',user.id).then(loadNotes)};
+setInterval(loadNotes,60000);
+
+$('csend').onclick=function(){var o=$('cmsgout'),m=$('cmsg').value.trim(),e=$('cemail').value.trim();if($('chp').value)return;
+ if(m.length<5){o.textContent='Please write a short message.';return}if(!/^\S+@\S+\.\S+$/.test(e)){o.textContent='Please enter a valid email.';return}
+ if(Date.now()-store('tr-last-msg',0)<30000){o.textContent='Please wait a moment before sending another message.';return}
+ if(!sb){o.textContent='Sorry, messages are unavailable right now.';return}
+ sb.from('messages').insert({user_id:user?user.id:null,name:$('cname').value.trim().slice(0,60)||null,email:e,message:m.slice(0,1000)}).then(function(r){if(r.error){o.textContent='Sorry, something went wrong. Please try again.';return}save('tr-last-msg',Date.now());$('cmsg').value='';o.textContent='Thank you! We will reply by email.'})};
+
+/* Install as an app, and offline support */
+var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+$('installbtn').onclick=function(){track('install_click');if(dp){dp.prompt();dp=null}else{$('installmsg').textContent='iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen.'}};
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
+
+/* Start */
+track('visit');
+authUI();refUI();drawContests();loadBooks();loadWishes();loadContests();redeemRef();
+if(sb)sb.auth.onAuthStateChange(function(ev,s){user=s?s.user:null;setTimeout(function(){authUI();loadProfile().then(function(){fillStudio()});redeemRef();loadContests();loadWishes();loadCont();loadNotes()},0)});
+
+/* Once Upon a Year, built from real reading data */
+var slides=[],si=0,recap=null;
+function drawStory(){$('sbody').innerHTML=slides[si];$('bars').innerHTML=slides.map(function(s,i){return '<i class="'+(i<=si?'on':'')+'"></i>'}).join('');$('snext').textContent=si===slides.length-1&&recap?'Share':'Next'}
+function buildSlides(d){var s=['<h2>Once Upon a Year</h2><p class="sub">'+esc(name())+', here is your reading story.</p>','<div class="stat">'+d.chapters+'</div><h2>chapters read</h2><p class="sub">across '+d.books+' stories</p>','<div class="stat">'+d.minutes+'</div><h2>minutes of reading</h2>'];
+ if(d.top_genre)s.push('<div class="stat" style="font-size:3rem">'+esc(d.top_genre)+'</div><h2>was your favourite genre</h2>');
+ if(d.top_book)s.push('<h2>Your most-read story</h2><div class="stat" style="font-size:2.2rem">'+esc(d.top_book)+'</div>');
+ if(d.music_chapters)s.push('<div class="stat">♪ '+d.music_chapters+'</div><h2>chapters read with music</h2>');
+ s.push('<div class="stat">'+(d.streak||0)+'</div><h2>day reading streak</h2>');s.push('<h2>Share your year</h2><p class="sub">Send your story to friends.</p>');return s}
+function shareRecap(d){var c=document.createElement('canvas');c.width=c.height=1080;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#001129');g.addColorStop(1,'#7A5AC1');x.fillStyle=g;x.fillRect(0,0,1080,1080);x.strokeStyle='#FED983';x.lineWidth=8;x.strokeRect(50,50,980,980);x.textAlign='center';
+ x.fillStyle='#FED983';x.font='bold 64px Georgia,serif';x.fillText('My Once Upon a Year',540,210);x.fillStyle='#F4FBFB';x.font='56px Georgia,serif';
+ var L=[d.chapters+' chapters · '+d.books+' stories',d.minutes+' minutes of reading'];if(d.top_genre)L.push('Favourite genre: '+d.top_genre);if(d.music_chapters)L.push(d.music_chapters+' chapters with music');L.push((d.streak||0)+' day streak');
+ L.forEach(function(t,i){x.fillText(t,540,380+i*120)});x.fillStyle='#FED983';x.font='bold 46px Georgia,serif';x.fillText('Taroni',540,985);
+ c.toBlob(function(bl){var f=new File([bl],'once-upon-a-year.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:'My reading year on Taroni'}).catch(function(){});else{var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='once-upon-a-year.png';a.click()}})}
+$('yearbtn').onclick=function(){track('open_recap');si=0;recap=null;slides=['<h2>Once Upon a Year</h2><p class="sub">Loading your reading story…</p>'];drawStory();$('story').classList.add('on');
+ if(!user||!sb){slides=['<h2>Once Upon a Year</h2><p class="sub">Sign in (You tab) and read to build your reading story.</p>'];drawStory();return}
+ sb.rpc('year_recap',{p_year:new Date().getFullYear()}).then(function(r){var d=r.data;
+  if(r.error||!d||!d.chapters){slides=['<h2>Your story starts here</h2><p class="sub">Read a chapter and your Once Upon a Year begins.</p>'];recap=null}else{recap=d;slides=buildSlides(d)}si=0;drawStory()})};
+$('snext').onclick=function(){if(si<slides.length-1){si++;drawStory()}else if(recap){shareRecap(recap)}};
+$('sclose').onclick=function(){$('story').classList.remove('on')};
+})();
+</script>
+</body>
+</html>
