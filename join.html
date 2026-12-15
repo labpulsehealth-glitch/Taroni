@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join the Taroni waitlist</title>
+<meta name="description" content="Stories that sing. Read, write and listen, with your Fairy Godmother. Swipe to meet Taroni, then join the waitlist.">
+<meta name="theme-color" content="#001129">
+<meta property="og:type" content="website"><meta property="og:title" content="Taroni: join the waitlist">
+<meta property="og:description" content="Stories that sing. Swipe to meet Taroni, then join the waitlist.">
+<meta property="og:image" content="https://taroni.netlify.app/assets/logo.jpg"><meta property="og:url" content="https://taroni.netlify.app/join.html">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--night:#001129;--deep:#00264D;--cyan:#35C9F5;--violet:#7A5AC1;--lav:#BFB4FB;--gold:#FED983;--ink:#F4FBFB}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.1;margin:0 0 .4em}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.brand{font:700 1.4rem Georgia,serif}
+.btn{font:700 .95rem system-ui,sans-serif;background:var(--gold);color:var(--night);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--violet);padding:10px 16px;cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--violet)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:none;border-color:var(--lav);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:76px 26px 110px;overflow-y:auto}
+.in{max-width:460px;width:100%}
+.kicker{font:700 .8rem system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:0 0 14px}
+.glyph{font:700 5.5rem Georgia,serif;color:var(--gold);line-height:1;margin-bottom:18px}
+.slide h1{font-size:clamp(2.2rem,9vw,3rem)}.slide h2{font-size:clamp(1.9rem,8vw,2.5rem)}
+.slide p{color:var(--lav);margin:0 0 10px}
+.art{width:min(380px,82%);-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);animation:fly 4.2s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.art{animation:none}.deck{scroll-behavior:auto}}
+.hint{font-size:.9rem;color:var(--lav);margin-top:18px}
+.card{background:var(--deep);border:2px solid var(--lav);border-radius:14px;box-shadow:5px 5px 0 var(--violet);padding:20px;text-align:left}
+input,select{width:100%;font:1rem system-ui,sans-serif;padding:13px;border-radius:12px;border:2px solid var(--lav);background:var(--night);color:var(--ink);margin-bottom:10px}
+.msg{min-height:1.5em;margin:10px 0 0;font-family:Georgia,serif;font-style:italic;color:var(--lav)}
+.msg.err{color:var(--gold)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--night) 40%)}
+.dots{display:flex;gap:8px}.dots i{width:9px;height:9px;border-radius:50%;background:rgba(191,180,251,.35)}.dots i.on{background:var(--gold)}
+.hp{position:absolute;left:-9999px;width:1px}
+small{color:var(--lav);display:block;margin-top:10px;font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="top"><span class="brand">Taroni</span><button class="btn alt" id="skip">Skip to waitlist</button></div>
+
+<main class="deck" id="deck" aria-label="About Taroni. Swipe to continue.">
+  <section class="slide"><div class="in">
+    <img class="art" src="assets/art.jpg" alt="A little fairy with headphones reading on a glowing open book as music swirls above it">
+    <h1>Stories that sing.</h1>
+    <p>Read, write and listen, with your own Fairy Godmother.</p>
+    <p class="hint">Swipe to meet Taroni →</p>
+  </div></section>
+  <section class="slide"><div class="in"><div class="glyph" aria-hidden="true">Aa</div><p class="kicker">Read</p><h2>Stories you can’t put down</h2><p>Discover indie voices, read chapter by chapter, and pick up exactly where you stopped.</p></div></section>
+  <section class="slide"><div class="in"><div class="glyph" aria-hidden="true">♪</div><p class="kicker">Listen</p><h2>Music beside the story</h2><p>Authors choose the soundtrack for their chapters. You press play and feel the scene.</p></div></section>
+  <section class="slide"><div class="in"><div class="glyph" aria-hidden="true">✎</div><p class="kicker">Write</p><h2>Publish and get paid</h2><p>Share your story, set your price, and keep 70% of net revenue. Readers can even wish for the stories they want.</p></div></section>
+  <section class="slide"><div class="in"><div class="glyph" aria-hidden="true">✦</div><p class="kicker">Fairy Godmother</p><h2>“Dearest gentle reader…”</h2><p>Tell her what you love, and she finds your next story.</p></div></section>
+  <section class="slide"><div class="in"><div class="glyph" aria-hidden="true">★</div><p class="kicker">Once Upon a Year</p><h2>Your reading year, as a story</h2><p>Every December, see what you read and what you listened to, and share it with your friends.</p></div></section>
+  <section class="slide" id="last"><div class="in">
+    <p class="kicker">Almost there</p><h2>Join the waitlist</h2><p>Be first in when Taroni opens.</p>
+    <div class="card" id="formcard">
+      <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="Your email" aria-label="Email address">
+      <select id="role" aria-label="I am a"><option>Reader</option><option>Writer</option><option>Musician</option></select>
+      <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" id="go" style="width:100%">Join the waitlist</button>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <small>We only use your email to tell you when Taroni opens.</small>
+    </div>
+    <div class="card" id="done" style="display:none;text-align:center"><div class="glyph" style="font-size:3.5rem" aria-hidden="true">✦</div><h2>You are on the list!</h2><p id="donetxt">Your Fairy Godmother will write to you the moment the doors open.</p><button class="btn" id="share" style="margin-top:8px">Tell a friend</button></div>
+  </div></section>
+</main>
+
+<div class="bar"><div class="dots" id="dots" aria-hidden="true"></div><button class="btn" id="next">Next</button></div>
+
+<script>
+(function(){
+var SB_URL='https://xitkuqnwsfcltvocaagh.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhpdGt1cW53c2ZjbHR2b2NhYWdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTc3OTEsImV4cCI6MjExMTg3Mzc5MX0.vcwFeApUyR1RLtoHBqoVhLntc0Z1BUHb8PdbAEZrRP4';
+var $=function(i){return document.getElementById(i)},deck=$('deck'),slides=deck.querySelectorAll('.slide'),n=slides.length,idx=0,last=0;
+var aid;try{aid=localStorage.getItem('tr-aid');if(!aid){aid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('tr-aid',aid)}}catch(e){aid='x'+Date.now()}
+var src=(location.search.match(/[?&]src=([\w-]{1,20})/)||[])[1]||'direct';
+function api(path,body){return fetch(SB_URL+'/rest/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body),keepalive:true})}
+function track(name){try{api('events',{anon_id:aid,name:name,path:('/join?src='+src).slice(0,100)}).catch(function(){})}catch(e){}}
+track('join_visit');
+
+/* dots, next and skip */
+var dots=$('dots');for(var i=0;i<n;i++){dots.appendChild(document.createElement('i'))}
+function upd(){var w=deck.clientWidth||1;idx=Math.round(deck.scrollLeft/w);[].forEach.call(dots.children,function(d,k){d.className=k===idx?'on':''});
+ var atEnd=idx===n-1;$('next').style.visibility=atEnd?'hidden':'visible';$('skip').style.visibility=atEnd?'hidden':'visible';if(atEnd&&!last){last=1;track('join_cards_done')}}
+deck.addEventListener('scroll',function(){clearTimeout(upd.t);upd.t=setTimeout(upd,60)});
+function go(k){deck.scrollTo({left:Math.max(0,Math.min(n-1,k))*deck.clientWidth,behavior:'smooth'})}
+$('next').onclick=function(){go(idx+1)};$('skip').onclick=function(){track('join_skip');go(n-1)};
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+upd();
+
+/* waitlist, in the Fairy's voice */
+var TYPOS={'gmial.com':'gmail.com','gmal.com':'gmail.com','gamil.com':'gmail.com','gmail.con':'gmail.com','gmail.co':'gmail.com','yahooo.com':'yahoo.com','yaho.com':'yahoo.com','hotmial.com':'hotmail.com','outlok.com':'outlook.com'};
+function say(t,err){var m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'')}
+var busy=false;
+function submit(){
+ if($('hp').value||busy)return;
+ var e=$('em').value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){say('Dearest gentle reader, that email looks a little lost. Could you check it for me?',1);return}
+ var dom=e.split('@')[1];if(TYPOS[dom]){say('That email looks a little lost. Did you mean '+e.split('@')[0]+'@'+TYPOS[dom]+'?',1);return}
+ busy=true;$('go').textContent='Sending…';say('One moment, my wand is working…');
+ api('waitlist',{email:e,role:$('role').value}).then(function(r){
+  busy=false;$('go').textContent='Join the waitlist';
+  if(r.ok||r.status===201||r.status===204){finish('Your Fairy Godmother will write to you the moment the doors open.');track('waitlist_join')}
+  else if(r.status===409){finish('Oh, I already have you on my list. Splendid! Bring a friend along.')}
+  else{say('Oh dear, my wand fizzled. Please try again in a moment.',1)}
+ }).catch(function(){busy=false;$('go').textContent='Join the waitlist';say('The magic could not reach us. Please check your connection and try again.',1)})}
+function finish(t){$('formcard').style.display='none';$('done').style.display='block';$('donetxt').textContent=t}
+$('go').onclick=submit;$('em').onkeydown=function(e){if(e.key==='Enter')submit()};
+$('share').onclick=function(){var u=location.origin+location.pathname+'?src=friend',t='Join me on the Taroni waitlist: stories with music, a Fairy Godmother and your reading year as a story.';
+ if(navigator.share)navigator.share({title:'Taroni',text:t,url:u}).catch(function(){});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}$('share').textContent='Link copied ✓'}};
+})();
+</script>
+</body>
+</html>
