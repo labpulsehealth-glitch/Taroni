@@ -144,15 +144,43 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
   <div class="card" id="qcard" style="display:none;margin-top:20px"><textarea id="qtext" rows="3" aria-label="Quote"></textarea><button class="btn" id="qmake">Make quote card</button><img id="qimg" alt="Your quote card" style="width:100%;margin-top:12px;border-radius:12px;display:none"><div class="row" style="margin-top:12px"><a class="btn" id="qdl" download="taroni-quote.png" style="display:none">Download</a><button class="btn alt" id="qshare" style="display:none">Share</button></div></div>
 </div>
 
-<div class="sheet" id="studio"><div class="row sp"><button class="btn alt" id="sclose2">Back</button><span class="pill">Author Studio</span></div>
-  <h2 style="margin-top:18px">Write a story</h2><p class="sub">Earnings so far: <b id="earn">0</b> coins (70% of net)</p>
-  <div id="stats"></div>
-  <select id="st-book" aria-label="Story"><option value="">New story</option></select><div id="mychs"></div><button class="btn alt" id="st-delbook" style="display:none;margin-bottom:10px">Delete this story</button><input id="st-title" placeholder="Story title (for a new story)" maxlength="80"><label class="sub" style="display:block;margin-bottom:10px">Cover image (new story, optional)<input type="file" id="st-cover" accept="image/*" style="margin-top:6px"></label><input id="st-ch" placeholder="Chapter title" maxlength="80"><select id="st-genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option></select>
-  <textarea id="st-text" rows="9" placeholder="Write your chapter…"></textarea>
-  <select id="st-price"><option value="0">Free</option><option value="10">10 coins (₦100)</option><option value="20">20 coins (₦200)</option><option value="30">30 coins (₦300)</option></select>
-  <label class="sub" style="display:block;margin-bottom:10px"><input type="checkbox" id="st-mature" style="width:auto;margin-right:8px">Contains mature themes (18+)</label>
-  <input id="st-music" placeholder="Music link, optional (https://…)"><button class="btn" id="st-pub">Publish</button><p class="sub" id="st-msg"></p></div>
-
+<div class="sheet" id="studio">
+  <div class="row sp"><button class="btn alt" id="sclose2">Back</button><span class="pill">Author Studio</span></div>
+  <div id="sv-hub">
+    <h2 style="margin-top:18px">Your stories</h2><p class="sub">Earnings so far: <b id="earn">0</b> coins (70% of net)</p>
+    <p class="sub" id="hubmsg"></p>
+    <button class="btn" id="newstory" style="margin-bottom:16px">Create a new story</button>
+    <div id="mystories"></div><div id="stats"></div>
+  </div>
+  <div id="sv-setup" style="display:none">
+    <h2 style="margin-top:18px">Welcome, author</h2><p class="sub">Two quick things before you write.</p>
+    <div class="row" style="margin-bottom:10px"><img id="sav" alt="Your photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><input type="file" id="sfile" accept="image/*" aria-label="Profile photo, optional"></div>
+    <input id="sname" placeholder="Your author name" maxlength="40">
+    <label class="sub" style="display:block;margin-bottom:12px"><input type="checkbox" id="sterms" style="width:auto;margin-right:8px">I agree to the <button class="link" data-legal="author">Author Terms</button> and the <button class="link" data-legal="terms">Terms of Use</button></label>
+    <button class="btn" id="sgo">Continue</button><p class="sub" id="smsg" style="margin:10px 0 0"></p>
+  </div>
+  <div id="sv-story" style="display:none">
+    <h2 style="margin-top:18px">Create a new story</h2><p class="sub">Tell readers what it is about. You will write the chapters next.</p>
+    <input id="st-title" placeholder="Story title" maxlength="80">
+    <select id="st-genre" aria-label="Genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option></select>
+    <input id="st-syn" placeholder="One-line summary (optional)" maxlength="140">
+    <label class="sub" style="display:block;margin-bottom:10px">Cover image (optional)<input type="file" id="st-cover" accept="image/*" style="margin-top:6px"></label>
+    <label class="sub" style="display:block;margin-bottom:10px"><input type="checkbox" id="st-mature" style="width:auto;margin-right:8px">Contains mature themes (18+)</label>
+    <button class="btn" id="st-create">Create story and start writing</button><p class="sub" id="st-msg0" style="margin:10px 0 0"></p>
+  </div>
+  <div id="sv-write" style="display:none">
+    <h2 id="wtitle" style="margin-top:18px"></h2>
+    <div id="mychs"></div>
+    <h3 id="whead">New chapter</h3>
+    <input id="st-ch" placeholder="Chapter title" maxlength="80">
+    <textarea id="st-text" rows="10" placeholder="Start writing…"></textarea>
+    <select id="st-price" aria-label="Price"><option value="0">Free</option><option value="10">10 coins (₦100)</option><option value="20">20 coins (₦200)</option><option value="30">30 coins (₦300)</option></select>
+    <input id="st-music" placeholder="Music link, optional (https://…)">
+    <button class="btn" id="st-pub">Publish chapter</button> <button class="btn alt" id="st-new" style="display:none">New chapter instead</button>
+    <p class="sub" id="st-msg" style="margin:10px 0 0"></p>
+    <button class="btn alt" id="st-delbook" style="margin-top:20px">Delete this story</button>
+  </div>
+</div>
 <div class="sheet" id="author"><div class="row sp"><button class="btn alt" id="aclose">Back</button><button class="btn" id="afollow" style="display:none">Follow</button></div>
   <div class="row" style="margin:18px 0"><img id="aav" alt="Author photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><div><h2 id="aname" style="margin:0"></h2><p class="sub" id="abio" style="margin:6px 0 0"></p></div></div>
   <h3>Stories</h3><div class="shelf" id="ashelf"></div></div>
@@ -255,7 +283,7 @@ $('send').onclick=ask;$('q').onkeydown=function(e){if(e.key==='Enter')ask()};
 function loadWishes(){if(!sb)return;sb.from('wishes').select('id,text,genre,votes').order('votes',{ascending:false}).limit(50).then(function(r){wl=r.data||[];drawWishes()})}
 function drawWishes(){$('wishlist').innerHTML=wl.length?wl.map(function(w,i){return '<div class="wish"><span>'+esc(w.text)+'<br><span class="pill">'+esc(w.genre||'Any genre')+'</span></span><span class="row"><button class="vote" data-v="'+i+'" aria-label="Upvote wish">▲ '+w.votes+'</button><button class="vote" data-w="'+i+'">Write this</button></span></div>'}).join(''):'<p class="sub" style="margin:0">No wishes yet. Be the first!</p>';
  all('[data-v]').forEach(function(b){b.onclick=function(){if(!user){$('wmsg').textContent='Please sign in first (You tab).';return}sb.rpc('vote_wish',{p_wish:wl[+b.dataset.v].id}).then(function(r){$('wmsg').textContent=r.error?r.error.message:'';loadWishes()})}});
- all('[data-w]').forEach(function(b){b.onclick=function(){var w=wl[+b.dataset.w];$('st-genre').value=w.genre==='Any genre'?'Romance':w.genre;openStudio('Writing for the wish: “'+w.text+'”')}})}
+ all('[data-w]').forEach(function(b){b.onclick=function(){var w=wl[+b.dataset.w];$('st-genre').value=w.genre==='Any genre'?'Romance':w.genre;openStudio('Writing for the wish: “'+w.text+'”',true)}})}
 $('wpost').onclick=function(){var t=$('wtext').value.trim().slice(0,140);if(t.length<8){$('wmsg').textContent='Please describe your wish in a few more words.';return}
  if(!user){$('wmsg').textContent='Please sign in first (You tab).';return}
  sb.from('wishes').insert({user_id:user.id,text:t,genre:$('wgenre').value,author_name:name()}).then(function(r){if(r.error){$('wmsg').textContent=r.error.message;return}$('wtext').value='';$('wmsg').textContent='Your wish is posted. Authors can see it and write it.';loadWishes()})};
@@ -278,7 +306,7 @@ function authUI(){$('auth').innerHTML=user?'<h3>Signed in</h3><p class="sub" sty
   track('signin_sent');sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){$('am').textContent=r.error?r.error.message:'Check your email for the sign-in link.'})}}}
 function refUI(){var c=prof&&prof.referral_code;link=c?location.origin+location.pathname+'?ref='+c:'';$('ref').value=link||'Sign in to get your invite link'}
 function loadProfile(){if(!user||!sb){prof=null;$('coins').textContent='0';refUI();fillProf();return Promise.resolve()}
- return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio').eq('id',user.id).single().then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=prof.streak_days}fillProf();refUI()})}
+ return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio,author_terms_at').eq('id',user.id).single().then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=prof.streak_days}fillProf();refUI()})}
 function redeemRef(){var m=location.search.match(/ref=([\w-]+)/);if(m){save('tr-pending-ref',m[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}}
  var p=store('tr-pending-ref',null);if(p&&user&&sb){sb.rpc('redeem_referral',{p_code:p}).then(function(){save('tr-pending-ref',null);loadProfile()})}}
 $('copy').onclick=function(){if(!link)return;try{navigator.clipboard.writeText(link)}catch(e){}$('copy').textContent='Copied ✓'};
@@ -293,23 +321,38 @@ function drawContests(){$('contests').innerHTML='<h3>Contests</h3>'+(cl.length?c
   sb.from('contest_entries').insert({contest_id:cl[+b.dataset.c].id,user_id:user.id,book_id:m[0][7]}).then(function(){loadContests()})}})}
 
 /* Author Studio (multi-chapter, saved to the database) */
-function fillStudio(){$('st-book').innerHTML='<option value="">New story</option>'+mine().map(function(b){return '<option value="'+b[7]+'">Add chapter to: '+esc(b[0])+'</option>'}).join('')}
-function openStudio(msg){$('st-msg').textContent=msg||'';fillStudio();loadMyChs();$('earn').textContent='0';$('stats').innerHTML='';$('studio').classList.add('on');$('studio').scrollTop=0;
- if(!user||!sb)return;
+var curBook=null;
+function stepShow(n){['hub','setup','story','write'].forEach(function(k){$('sv-'+k).style.display=k===n?'block':'none'});$('studio').scrollTop=0}
+function drawMyStories(){var m=mine();$('mystories').innerHTML=m.length?m.map(function(b,i){return '<div class="card"><h3>'+esc(b[0])+'</h3><span class="pill">'+esc(b[1])+'</span><div style="margin-top:12px"><button class="btn" data-ms="'+i+'">Write or manage chapters</button></div></div>'}).join(''):'<p class="sub">No stories yet. Tap “Create a new story” to begin.</p>';
+ all('[data-ms]').forEach(function(x){x.onclick=function(){openWrite(m[+x.dataset.ms])}})}
+function fillStudio(){drawMyStories()}
+function openStudio(msg,startNew){$('hubmsg').textContent=msg||'';$('earn').textContent='0';$('stats').innerHTML='';$('studio').classList.add('on');stepShow('hub');
+ if(!user||!sb){$('hubmsg').textContent='Please sign in first (You tab).';$('newstory').style.display='none';$('mystories').innerHTML='';return}
+ $('newstory').style.display='inline-block';drawMyStories();
  sb.from('author_earnings').select('coins').eq('author_id',user.id).then(function(r){$('earn').textContent=(r.data||[]).reduce(function(a,x){return a+x.coins},0)});
- sb.rpc('author_stats').then(function(r){var s=r.data||[];$('stats').innerHTML=s.length?'<div class="card"><h3>Your stories</h3>'+s.map(function(x){return '<div class="wish"><span><b>'+esc(x.title)+'</b></span><span class="sub">'+x.reads+' reads · '+x.unlocks+' unlocks · '+x.coins+' coins</span></div>'}).join('')+'</div>':''})}
+ sb.rpc('author_stats').then(function(r){var s=r.data||[];$('stats').innerHTML=s.length?'<div class="card"><h3>Your numbers</h3>'+s.map(function(x){return '<div class="wish"><span><b>'+esc(x.title)+'</b></span><span class="sub">'+x.reads+' reads · '+x.unlocks+' unlocks · '+x.coins+' coins</span></div>'}).join('')+'</div>':''});
+ if(startNew)beginNew()}
+function beginNew(){if(prof&&!prof.author_terms_at){$('sname').value=prof.display_name||'';$('sav').src=prof.avatar_url||'assets/icon-192.png';$('sterms').checked=false;$('smsg').textContent='';stepShow('setup')}else{$('st-msg0').textContent='';stepShow('story')}}
+$('newstory').onclick=beginNew;
+$('sgo').onclick=function(){var m=function(t){$('smsg').textContent=t},nm=$('sname').value.trim().slice(0,40);if(!nm){m('Please enter your author name.');return}if(!$('sterms').checked){m('Please agree to the Author Terms to continue.');return}
+ var go=function(url){var u={display_name:nm,author_terms_at:new Date().toISOString()};if(url)u.avatar_url=url;return sb.from('profiles').update(u).eq('id',user.id).then(function(r){if(r.error){m(r.error.message);return}return loadProfile().then(function(){$('st-msg0').textContent='';stepShow('story')})})};
+ var f=$('sfile').files[0];(f?upImg('avatars',f,256).then(go):go(null)).catch(function(e){m('Photo upload failed: '+(e.message||e))})};
+$('st-create').onclick=function(){var m=function(t){$('st-msg0').textContent=t},t=$('st-title').value.trim();if(!user){m('Please sign in first (You tab).');return}if(t.length<2){m('Please give your story a title.');return}
+ m('Creating…');var mk=function(url){return sb.from('books').insert({author_id:user.id,title:t,genre:$('st-genre').value,synopsis:$('st-syn').value.trim().slice(0,140)||null,author_name:name(),mature:$('st-mature').checked,cover_url:url||null}).select('id').single()};
+ var cf=$('st-cover').files[0];(cf?upImg('covers',cf,600).then(mk):mk(null)).then(function(r){if(r.error){m(r.error.message);return}
+  $('st-title').value='';$('st-syn').value='';$('st-cover').value='';$('st-mature').checked=false;loadBooks();openWrite([t,'','','','',0,'',r.data.id])}).catch(function(e){m('Could not create the story: '+(e.message||e))})};
+function clearWrite(){editId=null;$('st-ch').value='';$('st-text').value='';$('st-music').value='';$('st-price').value='0';$('whead').textContent='New chapter';$('st-pub').textContent='Publish chapter';$('st-new').style.display='none'}
+function openWrite(b){curBook={id:b[7],title:b[0]};$('wtitle').textContent=b[0];$('st-msg').textContent='';clearWrite();stepShow('write');loadMyChs()}
+$('st-new').onclick=function(){clearWrite();$('st-msg').textContent=''};
 $('openstudio').onclick=function(){openStudio()};$('sclose2').onclick=function(){$('studio').classList.remove('on')};
 $('st-pub').onclick=function(){var msg=function(t){$('st-msg').textContent=t};
- if(!user){msg('Please sign in first (You tab).');return}
- var bid=$('st-book').value,t=$('st-title').value.trim(),ct=$('st-ch').value.trim()||'Chapter',x=$('st-text').value.trim(),mu=$('st-music').value.trim(),price=+$('st-price').value;
- if((!bid&&!t)||x.length<20){msg('Add a title (for a new story) and a few lines of text.');return}
+ if(!user||!curBook){msg('Please sign in first (You tab).');return}
+ var ct=$('st-ch').value.trim()||'Chapter',x=$('st-text').value.trim(),mu=$('st-music').value.trim(),price=+$('st-price').value;
+ if(x.length<20){msg('Please write a little more first.');return}
  if(mu&&!/^https?:\/\//.test(mu)){msg('The music link must start with https://');return}
- if(editId){sb.from('chapters').update({title:ct,content:x,price_coins:price,music_url:mu||null}).eq('id',editId).then(function(r){msg(r.error?r.error.message:'Changes saved.');if(!r.error){editId=null;$('st-pub').textContent='Publish';loadMyChs()}});return}
- var addCh=function(id){return sb.from('chapters').select('number').eq('book_id',id).order('number',{ascending:false}).limit(1).then(function(r){var n=(r.data&&r.data[0]?r.data[0].number:0)+1;return sb.from('chapters').insert({book_id:id,number:n,title:ct,content:x,price_coins:price,music_url:mu||null})})};
- var mk=function(url){return sb.from('books').insert({author_id:user.id,title:t,genre:$('st-genre').value,synopsis:x.slice(0,140),author_name:name(),mature:$('st-mature').checked,cover_url:url||null}).select('id').single().then(function(r){if(r.error)return r;return addCh(r.data.id)})};
- var cf=$('st-cover').files[0],p=bid?addCh(bid):(cf?upImg('covers',cf,600).then(mk):mk(null));
- msg('Publishing…');p=p.catch(function(e){return {error:{message:'Image upload failed: '+(e&&e.message||e)}}});
- p.then(function(r){if(r.error){msg(r.error.message);return}msg('Published! Find it in your Library. Pick the story above to add another chapter.');$('st-title').value='';$('st-ch').value='';$('st-text').value='';$('st-music').value='';loadBooks()})};
+ if(editId){sb.from('chapters').update({title:ct,content:x,price_coins:price,music_url:mu||null}).eq('id',editId).then(function(r){msg(r.error?r.error.message:'Changes saved.');if(!r.error){clearWrite();loadMyChs()}});return}
+ msg('Publishing…');
+ sb.from('chapters').select('number').eq('book_id',curBook.id).order('number',{ascending:false}).limit(1).then(function(r){var n=(r.data&&r.data[0]?r.data[0].number:0)+1;return sb.from('chapters').insert({book_id:curBook.id,number:n,title:ct,content:x,price_coins:price,music_url:mu||null})}).then(function(r){if(r.error){msg(r.error.message);return}msg('Chapter published! Write the next one whenever you are ready.');clearWrite();loadMyChs();loadBooks()})};
 
 /* Waitlist (saved in the database) */
 $('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('joined').textContent='Dearest gentle reader, that email looks a little lost. Could you check it for me?';return}
@@ -320,6 +363,7 @@ $('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.te
 var CONTACT='ayoolanipekunfaith@gmail.com';
 var LEGAL={terms:['Terms of Use',['Welcome to Taroni. By using Taroni you agree to these terms. If you do not agree, please do not use the service.','Age. You must be 16 or older. Stories marked 18+ are for adults only.','Your account. Keep your sign-in email secure. You are responsible for what you post.','Your stories. You own your work. By publishing on Taroni you allow us to display it on the platform and to promote it. You can remove your work at any time.','What you must not post. Content you do not have the right to share, including copyrighted books or songs; hate speech, harassment or threats; sexual content involving minors; content that promotes violence; spam or scams.','Music. Link to songs only through official music services, or use royalty-free music or your own originals. Do not upload copyrighted music.','Coins and payments. Coins unlock chapters and cannot be exchanged for cash. Authors receive 70% of net revenue from their chapters, after payment-provider fees. Payouts begin when payments launch.','Moderation. We may remove content or accounts that break these terms or the law.','Early access. Taroni is provided as it is while we are in early access, and we do not promise uninterrupted service.','Changes and law. We may update these terms. They are governed by the laws of Nigeria.','Contact: '+CONTACT]],
 privacy:['Privacy Policy',['What we collect. Your email address, display name, what you read (chapters, minutes and genres), the stories, wishes and messages you post, your coin balance and streak, basic technical data, and anonymous usage statistics (which pages are opened) tied to a random ID in your browser, not to your name.','Why. To sign you in, show your library, track streaks, build your Once Upon a Year recap, pay authors, keep the community safe and improve Taroni.','Who sees it. Your display name and what you post are visible to other readers. Your reading history is private to you. Authors see totals for their own stories, not who read them.','Where it is kept. With our service providers, including Supabase (database and sign-in) and Netlify (website hosting). We do not sell your data.','Your choices. You can ask us to access, correct or delete your data by emailing '+CONTACT+'. We aim to handle personal data in line with the Nigeria Data Protection Act 2023.','Age. Taroni is for people aged 16 and over.','Storage. We use your browser’s storage to keep you signed in and to save chapters for offline reading.']],
+author:['Author Terms',['You own your stories. While a story is published, you allow Taroni to show it to readers and to promote it.','Only publish work you wrote or have permission to publish. Do not copy other people’s stories.','Mark stories with mature themes as 18+. Do not publish sexual content involving minors, hate speech, harassment, threats or content that promotes violence.','Music. Add music only through official links, royalty-free tracks or your own original songs. Do not use copyrighted music you do not control.','Earnings. You receive 70% of net revenue from your paid chapters, after payment-provider fees. Payouts begin when payments launch. Chapter prices may be tested between NGN 100 and NGN 300.','You can edit or delete chapters and stories at any time. We may remove content that breaks these terms or the law, and may close the accounts of repeat offenders.','Contact: '+CONTACT]],
 copyright:['Copyright and Takedown',['Taroni respects the rights of authors and artists. Only post stories and music you created or have permission to share.','To report infringement, email '+CONTACT+' with: your name and contact details; the link to the content; the work you say it infringes, with proof that you own or represent it; and a statement that you believe in good faith the use is not authorised.','We review reports promptly, may remove the content while we check, and will tell the person who posted it. They can reply if they believe it was removed by mistake.','People who repeatedly infringe will lose their accounts.','You can also use the Report button on any story.']]};
 function openLegal(k){var d=LEGAL[k];$('ltitle').textContent=d[0];$('lbody').innerHTML=d[1].map(function(p){return '<p>'+esc(p)+'</p>'}).join('');$('legal').classList.add('on');$('legal').scrollTop=0}
 document.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('[data-legal]'):null;if(t)openLegal(t.dataset.legal)});
@@ -332,15 +376,14 @@ $('rsub').onclick=function(){if(!user){$('rmsg').textContent='Please sign in fir
 var editId=null;
 function upImg(bucket,file,w){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var s=Math.min(1,w/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  c.toBlob(function(bl){var path=user.id+'/'+Date.now()+'.jpg';sb.storage.from(bucket).upload(path,bl,{contentType:'image/jpeg',upsert:true}).then(function(r){if(r.error){rej(r.error);return}res(sb.storage.from(bucket).getPublicUrl(path).data.publicUrl)})},'image/jpeg',.85)};im.onerror=function(){rej(new Error('Could not read that image'))};im.src=u})}
-function loadMyChs(){var bid=$('st-book').value;$('mychs').innerHTML='';$('st-delbook').style.display=bid?'inline-block':'none';editId=null;$('st-pub').textContent='Publish';if(!bid||!sb)return;
- sb.from('chapters').select('id,number,title,content,price_coins,music_url').eq('book_id',bid).order('number').then(function(r){var l=r.data||[];
-  $('mychs').innerHTML=l.length?'<div class="card"><h3>Chapters</h3>'+l.map(function(c,i){return '<div class="wish"><span>'+c.number+'. '+esc(c.title)+'</span><span class="row"><button class="vote" data-ec="'+i+'">Edit</button><button class="vote" data-dc="'+i+'">Delete</button></span></div>'}).join('')+'</div>':'';
-  all('[data-ec]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.ec];editId=c.id;$('st-ch').value=c.title;$('st-text').value=c.content;$('st-price').value=String(c.price_coins);$('st-music').value=c.music_url||'';$('st-pub').textContent='Save changes';$('st-msg').textContent='Editing chapter '+c.number}});
+function loadMyChs(){$('mychs').innerHTML='';if(!curBook||!sb)return;
+ sb.from('chapters').select('id,number,title,content,price_coins,music_url').eq('book_id',curBook.id).order('number').then(function(r){var l=r.data||[];
+  $('mychs').innerHTML=l.length?'<div class="card"><h3>Chapters</h3>'+l.map(function(c,i){return '<div class="wish"><span>'+c.number+'. '+esc(c.title)+'</span><span class="row"><button class="vote" data-ec="'+i+'">Edit</button><button class="vote" data-dc="'+i+'">Delete</button></span></div>'}).join('')+'</div>':'<p class="sub">No chapters yet. Start writing below.</p>';
+  all('[data-ec]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.ec];editId=c.id;$('st-ch').value=c.title;$('st-text').value=c.content;$('st-price').value=String(c.price_coins);$('st-music').value=c.music_url||'';$('whead').textContent='Editing chapter '+c.number;$('st-pub').textContent='Save changes';$('st-new').style.display='inline-block';$('st-msg').textContent='';$('studio').scrollTop=$('whead').offsetTop}});
   all('[data-dc]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.dc];if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return}
-   sb.from('chapters').delete().eq('id',c.id).then(function(x){$('st-msg').textContent=x.error?x.error.message:'Chapter deleted.';loadMyChs()})}})})}
-$('st-book').onchange=loadMyChs;
-$('st-delbook').onclick=function(){var bid=$('st-book').value,d=$('st-delbook');if(!bid)return;if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='Tap again to delete the whole story';return}
- sb.from('books').delete().eq('id',bid).then(function(x){$('st-msg').textContent=x.error?x.error.message:'Story deleted.';d.dataset.arm='';d.textContent='Delete this story';loadBooks();setTimeout(loadMyChs,500)})};
+   sb.from('chapters').delete().eq('id',c.id).then(function(x){$('st-msg').textContent=x.error?x.error.message:'Chapter deleted.';clearWrite();loadMyChs()})}})})}
+$('st-delbook').onclick=function(){var d=$('st-delbook');if(!curBook)return;if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='Tap again to delete the whole story';return}
+ sb.from('books').delete().eq('id',curBook.id).then(function(x){d.dataset.arm='';d.textContent='Delete this story';if(x.error){$('st-msg').textContent=x.error.message;return}curBook=null;loadBooks();stepShow('hub')})};
 
 function fillProf(){$('profcard').style.display=user&&prof?'block':'none';if(prof){$('pname').value=prof.display_name||'';$('pbio').value=prof.bio||'';$('avimg').src=prof.avatar_url||'assets/icon-192.png'}}
 $('psave').onclick=function(){var m=function(t){$('pmsg').textContent=t},nm=$('pname').value.trim().slice(0,40);if(!nm){m('Please enter a display name.');return}
