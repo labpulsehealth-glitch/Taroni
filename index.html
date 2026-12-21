@@ -71,6 +71,7 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 #lbody p{font-family:var(--serif);line-height:1.7}
 #repbox select,#repbox textarea{margin-bottom:10px}
 #reader{z-index:35}#rauth{text-decoration:underline;cursor:pointer}
+#onb{z-index:45}#bpage{z-index:30}
 </style>
 </head>
 <body>
@@ -91,10 +92,12 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
   <div class="card"><span class="pill">Contest</span><h3 style="margin-top:8px">The Love Letter Challenge</h3><p class="sub" style="margin:0 0 12px">Write a short romance. Top story wins ₦100,000, sponsored by a partner brand.</p><button class="btn" data-go="profile">See contests</button></div>
   <div class="card" id="contcard" style="display:none"><h3>Continue reading</h3><p class="sub" id="contname" style="margin:0 0 12px"></p><button class="btn" id="contbtn">Continue</button></div>
   <div class="card"><h3>Write your own story</h3><p class="sub" style="margin:0 0 12px">Publish, set prices and earn 70% of net.</p><button class="btn" id="openstudio">Open Author Studio</button></div>
+  <h3 id="foryouh" style="display:none">Picked for you</h3><div class="shelf" id="foryou" style="margin-bottom:20px"></div>
   <h3>Trending</h3><div class="shelf" id="trend"></div>
 </section>
 
-<section class="view" id="v-library"><h1>Library</h1><p class="sub">Tap a book to read it.</p>
+<section class="view" id="v-library"><h1>Library</h1><p class="sub">Tap a story to see its page.</p>
+  <div class="chips"><button class="chip on" id="lt-all">All stories</button><button class="chip" id="lt-shelf">My shelf</button></div>
   <input id="lq" placeholder="Search title or author" aria-label="Search" style="margin-bottom:12px">
   <div class="row" style="margin-bottom:16px"><select id="lg" aria-label="Genre"><option value="">All genres</option><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option></select><select id="ls" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">A to Z</option></select></div>
   <div class="shelf" id="shelf"></div></section>
@@ -113,7 +116,7 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 
 <section class="view" id="v-profile"><h1>You</h1>
   <div class="card" id="auth"></div>
-  <div class="card" id="profcard" style="display:none"><h3>Your profile</h3><div class="row" style="margin-bottom:10px"><img id="avimg" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><input id="avfile" type="file" accept="image/*" aria-label="Profile photo"></div><input id="pname" placeholder="Display name" maxlength="40" style="margin-bottom:10px"><textarea id="pbio" rows="2" maxlength="160" placeholder="Short bio" style="margin-bottom:10px"></textarea><button class="btn" id="psave">Save profile</button><p class="sub" id="pmsg" style="margin:10px 0 0"></p></div>
+  <div class="card" id="profcard" style="display:none"><h3>Your profile</h3><div class="row" style="margin-bottom:10px"><img id="avimg" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><input id="avfile" type="file" accept="image/*" aria-label="Profile photo"></div><input id="pname" placeholder="Display name" maxlength="40" style="margin-bottom:10px"><textarea id="pbio" rows="2" maxlength="160" placeholder="Short bio" style="margin-bottom:10px"></textarea><button class="btn" id="psave">Save profile</button> <button class="btn alt" id="genbtn">My genres</button><p class="sub" id="pmsg" style="margin:10px 0 0"></p></div>
   <div class="card" id="admincard" style="display:none"><h3>Founder dashboard</h3><p class="sub" style="margin:0 0 12px">Numbers, reports, messages, waitlist and story controls.</p><button class="btn" id="adminbtn">Open dashboard</button></div>
   <div class="card"><h3>Contact us</h3><input id="cname" placeholder="Your name" maxlength="60" style="margin-bottom:10px"><input id="cemail" type="email" placeholder="Your email" maxlength="120" style="margin-bottom:10px"><textarea id="cmsg" rows="3" maxlength="1000" placeholder="How can we help?" style="margin-bottom:10px"></textarea><input id="chp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px"><button class="btn" id="csend">Send message</button><p class="sub" id="cmsgout" style="margin:10px 0 0"></p></div>
   <div class="card"><button class="link" data-legal="terms">Terms</button> · <button class="link" data-legal="privacy">Privacy</button> · <button class="link" data-legal="copyright">Copyright</button></div>
@@ -189,6 +192,17 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
   <div class="row" style="margin:18px 0"><img id="aav" alt="Author photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><div><h2 id="aname" style="margin:0"></h2><p class="sub" id="abio" style="margin:6px 0 0"></p></div></div>
   <h3>Stories</h3><div class="shelf" id="ashelf"></div></div>
 <div class="sheet" id="admin"><div class="row sp"><button class="btn alt" id="aclose2">Back</button><button class="btn alt" id="arefresh">Refresh</button></div><h2 style="margin-top:18px">Founder dashboard</h2><div id="abody"></div></div>
+<div class="sheet" id="bpage">
+  <div class="row sp"><button class="btn alt" id="bpclose">Back</button><button class="btn alt" id="bpshare">Share</button></div>
+  <div class="row" style="margin:18px 0;align-items:flex-start"><div class="cover" id="bpcover" style="width:110px;flex:none"></div><div><h2 id="bptitle" style="margin:0 0 6px"></h2><p class="sub" id="bpauth" style="margin:0 0 8px;text-decoration:underline;cursor:pointer"></p><span class="pill" id="bpgenre"></span> <span class="pill" id="bpm" style="display:none">18+</span><p class="sub" id="bprate" style="margin:8px 0 0"></p></div></div>
+  <p class="sub" id="bpsyn"></p>
+  <div class="row" style="margin-bottom:16px;flex-wrap:wrap"><button class="btn" id="bpread">Read</button><button class="btn alt" id="bpshelf">Add to shelf</button></div>
+  <h3>Chapters</h3><div id="bpchs"></div>
+  <h3 style="margin-top:20px">Your rating</h3><div id="bpstars"></div>
+  <h3 style="margin-top:20px">Comments</h3><div id="bpcom"></div>
+  <textarea id="bpin" rows="2" maxlength="300" placeholder="Say something kind about this story…" style="margin-top:10px;margin-bottom:10px"></textarea><button class="btn" id="bpsend">Post comment</button><p class="sub" id="bpmsg" style="margin:10px 0 0"></p>
+</div>
+<div class="sheet" id="onb"><h2 style="margin-top:30px">What do you love to read?</h2><p class="sub">Pick a few. Your home page and Fairy Godmother will remember.</p><div class="chips" id="onbchips"></div><button class="btn" id="onbdone">Done</button> <button class="btn alt" id="onbskip">Skip</button></div>
 <div class="sheet" id="notes"><div class="row sp"><button class="btn alt" id="nclose">Back</button><button class="btn alt" id="nread">Mark all read</button></div><h2 style="margin-top:18px">Notifications</h2><div id="nlist"></div></div>
 <div class="sheet" id="legal"><div class="row sp"><button class="btn alt" id="lclose">Back</button></div><h2 id="ltitle" style="margin-top:18px"></h2><div id="lbody"></div></div>
 
@@ -205,6 +219,7 @@ var sb=null,user=null,prof=null,books=[],cur=null,chs=[],curCh=null,fs=18,curTex
 try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 var AID=store('tr-aid',null);if(!AID){AID=Math.random().toString(36).slice(2)+Date.now().toString(36);save('tr-aid',AID)}
 function track(n){try{if(sb)sb.from('events').insert({anon_id:AID,name:n,path:location.pathname.slice(0,100)}).then(function(){})}catch(e){}}
+var libMode='all',shelfIds=[],onbShown=false,pgBook=null;
 var COLS=['#7A5AC1,#35C9F5','#BFB4FB,#7A5AC1','#35C9F5,#BFB4FB','#FED983,#7A5AC1'];
 var SAMPLE='The harmattan wind carried the scent of woodsmoke across the compound, and Ada paused at the gate, certain that tonight something would change.\n\nInside, the lamps were already lit. Somewhere beyond the wall, a violin began to play, soft as a secret.';
 var base=[['Harmattan Hearts','Romance','Ada N.',COLS[0],'',0,'',null,null],['Lagos After Midnight','Thriller','Tolu B.',COLS[1],'',0,'',null,null],['The Moon Keeper of Ife','Fantasy','Seyi O.',COLS[2],'',0,'',null,null],['Between Two Rivers','African Stories','Chika E.',COLS[3],'',0,'',null,null]];
@@ -223,14 +238,14 @@ all('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
 
 /* Library and reader */
 function shelf(el,list){el.innerHTML=list.map(function(b,i){return '<button class="book" data-b="'+i+'"><div class="cover" style="'+(b[10]?'background:linear-gradient(transparent 50%,rgba(0,17,41,.9)),url(\''+encodeURI(b[10]).replace(/'/g,'%27')+'\') center/cover;color:#F4FBFB':'background:linear-gradient(150deg,'+b[3]+')')+'">'+esc(b[0])+'</div><span class="pill">'+esc(b[1])+'</span>'+(b[9]?' <span class="pill">18+</span>':'')+' <span class="sub">'+esc(b[2])+'</span></button>'}).join('');
- all('#'+el.id+' .book').forEach(function(x){x.onclick=function(){openBook(list[+x.dataset.b])}})}
-function redraw(){var q=$('lq').value.trim().toLowerCase(),g=$('lg').value,s=$('ls').value,l=books.filter(function(b){return(!g||b[1]===g)&&(!q||(b[0]+' '+b[2]).toLowerCase().indexOf(q)>-1)});
+ all('#'+el.id+' .book').forEach(function(x){x.onclick=function(){openPage(list[+x.dataset.b])}})}
+function redraw(){var q=$('lq').value.trim().toLowerCase(),g=$('lg').value,s=$('ls').value,l=books.filter(function(b){return(libMode==='all'||shelfIds.indexOf(b[7])>-1)&&(!g||b[1]===g)&&(!q||(b[0]+' '+b[2]).toLowerCase().indexOf(q)>-1)});
  if(s==='old')l=l.slice().reverse();if(s==='az')l=l.slice().sort(function(a,b){return a[0].localeCompare(b[0])});
- shelf($('shelf'),l);shelf($('trend'),books.slice(0,2));if(!l.length)$('shelf').innerHTML='<p class="sub">No stories match.</p>'}
+ shelf($('shelf'),l);shelf($('trend'),books.slice(0,2));forYou();if(!l.length)$('shelf').innerHTML='<p class="sub">No stories match.</p>'}
 $('lq').oninput=redraw;$('lg').onchange=redraw;$('ls').onchange=redraw;
 function loadBooks(){if(!sb){redraw();return}
- sb.from('books').select('id,title,genre,author_name,author_id,mature,cover_url').order('created_at',{ascending:false}).then(function(r){
-  books=(!r.error&&r.data&&r.data.length)?r.data.map(function(b,i){return [b.title,b.genre||'',b.author_name||'Author',COLS[i%4],'',0,'',b.id,b.author_id,b.mature,b.cover_url]}):base;redraw();fillStudio();loadCont()}).catch(function(){books=base;redraw()})}
+ sb.from('books').select('id,title,genre,author_name,author_id,mature,cover_url,synopsis').order('created_at',{ascending:false}).then(function(r){
+  books=(!r.error&&r.data&&r.data.length)?r.data.map(function(b,i){return [b.title,b.genre||'',b.author_name||'Author',COLS[i%4],'',0,'',b.id,b.author_id,b.mature,b.cover_url,b.synopsis]}):base;redraw();fillStudio();loadCont();openWanted()}).catch(function(){books=base;redraw()})}
 function day(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function touch(){if(user&&sb){sb.rpc('touch_streak').then(function(r){if(!r.error)$('streak').textContent=r.data});return}
  var s=store('tr-streak',{n:0,d:''}),t=new Date(),y=new Date(t.getTime()-864e5);if(s.d!==day(t)){s.n=(s.d===day(y))?s.n+1:1;s.d=day(t);save('tr-streak',s)}$('streak').textContent=s.n}
@@ -245,11 +260,11 @@ function showCh(i){curCh=i;drawChs();var c=chs[i];$('mplayer').innerHTML='';$('m
   $('rtext').innerHTML='<p class="sub">This chapter costs '+c.price+' coins.</p><button class="btn" id="unl">Unlock ('+c.price+' coins)</button><p class="sub" id="umsg"></p>';
   $('unl').onclick=function(){if(!user){$('umsg').textContent='Please sign in first (You tab).';return}
    sb.rpc('unlock_chapter',{p_chapter:c.id}).then(function(x){if(x.error){$('umsg').textContent=x.error.message}else{loadProfile();showCh(i)}})}})}
-function openBook(b){track('open_book');cur=b;chs=[];curCh=null;$('rtitle').textContent=b[0];$('rgenre').textContent=b[1];$('rauth').textContent='by '+b[2];$('qcard').style.display='none';$('repbox').style.display='none';$('qimg').style.display='none';touch();$('reader').classList.add('on');$('reader').scrollTop=0;
+function openBook(b,si0){track('open_book');cur=b;chs=[];curCh=null;$('rtitle').textContent=b[0];$('rgenre').textContent=b[1];$('rauth').textContent='by '+b[2];$('qcard').style.display='none';$('repbox').style.display='none';$('qimg').style.display='none';touch();$('reader').classList.add('on');$('reader').scrollTop=0;
  if(!b[7]){chs=[{n:1,local:true}];showCh(0);return}
  $('rtext').innerHTML='<p class="sub">Loading…</p>';
  sb.from('chapter_index').select('id,number,title,price_coins').eq('book_id',b[7]).order('number').then(function(r){chs=(r.data||[]).map(function(c){return {id:c.id,n:c.number,title:c.title,price:c.price_coins}});drawChs();if(!chs.length){$('rtext').innerHTML='<p class="sub">No chapters yet.</p>';return}
-  if(!user){showCh(0);return}
+  if(si0!=null){showCh(si0);return}if(!user){showCh(0);return}
   sb.from('bookmarks').select('chapter_id').eq('user_id',user.id).eq('book_id',b[7]).then(function(x){var i=0;if(x.data&&x.data[0]){var k=chs.findIndex(function(c){return c.id===x.data[0].chapter_id});if(k>-1)i=k}showCh(i)})})}
 $('rclose').onclick=function(){$('reader').classList.remove('on')};
 function size(d){fs=Math.max(14,Math.min(28,fs+d));$('rtext').style.fontSize=fs+'px'}
@@ -310,7 +325,7 @@ function authUI(){$('auth').innerHTML=user?'<h3>Signed in</h3><p class="sub" sty
   track('signin_sent');sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){$('am').textContent=r.error?r.error.message:'Check your email for the sign-in link.'})}}}
 function refUI(){var c=prof&&prof.referral_code;link=c?location.origin+location.pathname+'?ref='+c:'';$('ref').value=link||'Sign in to get your invite link'}
 function loadProfile(){if(!user||!sb){prof=null;$('coins').textContent='0';refUI();fillProf();return Promise.resolve()}
- return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio,author_terms_at').eq('id',user.id).single().then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=prof.streak_days}fillProf();refUI()})}
+ return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio,author_terms_at,fav_genres').eq('id',user.id).single().then(function(r){if(r.error)return sb.from('profiles').select('display_name,coins,referral_code,streak_days').eq('id',user.id).single();return r}).then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=prof.streak_days}fillProf();refUI();forYou();maybeOnb()})}
 function redeemRef(){var m=location.search.match(/ref=([\w-]+)/);if(m){save('tr-pending-ref',m[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}}
  var p=store('tr-pending-ref',null);if(p&&user&&sb){sb.rpc('redeem_referral',{p_code:p}).then(function(){save('tr-pending-ref',null);loadProfile()})}}
 $('copy').onclick=function(){if(!link)return;try{navigator.clipboard.writeText(link)}catch(e){}$('copy').textContent='Copied ✓'};
@@ -456,6 +471,50 @@ function loadAdmin(){$('abody').innerHTML='<p class="sub">Loading…</p>';sb.rpc
  all('[data-rr]').forEach(function(b){b.onclick=function(){sb.rpc('admin_resolve',{p_id:d.reports[+b.dataset.rr].id}).then(loadAdmin)}})})}
 $('adminbtn').onclick=function(){$('admin').classList.add('on');loadAdmin()};$('aclose2').onclick=function(){$('admin').classList.remove('on')};$('arefresh').onclick=loadAdmin;
 
+/* Story page, share links, shelf, ratings, comments, onboarding */
+var wantBook=(location.search.match(/[?&]b=([\w-]{36})/)||[])[1];
+if(wantBook)closeSplash();
+function openWanted(){if(!wantBook)return;var f=books.filter(function(b){return b[7]===wantBook})[0];wantBook=null;if(f)openPage(f)}
+function cvStyle(b){return b[10]?"background:linear-gradient(transparent 50%,rgba(0,17,41,.9)),url('"+encodeURI(b[10]).replace(/'/g,'%27')+"') center/cover;color:#F4FBFB":'background:linear-gradient(150deg,'+b[3]+')'}
+function stars(n){var s='';for(var i=1;i<=5;i++)s+='<button class="link" data-star="'+i+'" style="font-size:1.7rem;text-decoration:none;color:'+(i<=n?'var(--gold)':'var(--lav)')+'" aria-label="'+i+' stars">'+(i<=n?'★':'☆')+'</button>';return s}
+function showRate(b){sb.from('book_ratings').select('avg,n').eq('book_id',b[7]).then(function(r){var x=r.data&&r.data[0];$('bprate').textContent=x?'★ '+x.avg+' ('+x.n+' rating'+(x.n>1?'s':'')+')':'No ratings yet'})}
+function setStars(b,n){$('bpstars').innerHTML=stars(n);all('[data-star]').forEach(function(x){x.onclick=function(){var v=+x.dataset.star;sb.from('ratings').upsert({user_id:user.id,book_id:b[7],rating:v}).then(function(r){if(r.error){$('bpmsg').textContent=r.error.message;return}setStars(b,v);showRate(b)})}})}
+function drawMine(b){if(!user){$('bpstars').innerHTML='<p class="sub">Sign in (You tab) to rate this story.</p>';return}sb.from('ratings').select('rating').eq('book_id',b[7]).eq('user_id',user.id).then(function(r){setStars(b,r.data&&r.data[0]?r.data[0].rating:0)})}
+function loadComments(b){sb.from('comments').select('id,author_name,body,user_id').eq('book_id',b[7]).order('created_at',{ascending:false}).limit(30).then(function(r){var l=r.data||[];
+ $('bpcom').innerHTML=l.length?l.map(function(c,i){return '<p style="margin:0 0 10px"><b>'+esc(c.author_name||'Reader')+':</b> '+esc(c.body)+' '+(user&&c.user_id===user.id?'<button class="link" style="font-size:.75rem" data-dc2="'+i+'">Delete</button>':'<button class="link" style="font-size:.75rem" data-rc="'+i+'">Report</button>')+'</p>'}).join(''):'<p class="sub">No comments yet. Be the first.</p>';
+ all('[data-dc2]').forEach(function(x){x.onclick=function(){sb.from('comments').delete().eq('id',l[+x.dataset.dc2].id).then(function(){loadComments(b)})}});
+ all('[data-rc]').forEach(function(x){x.onclick=function(){if(!user){x.textContent='Sign in to report';return}sb.from('reports').insert({user_id:user.id,target_type:'comment',target_id:String(l[+x.dataset.rc].id),reason:'Comment'}).then(function(){x.textContent='Reported ✓'})}})})}
+function openPage(b){pgBook=b;$('bptitle').textContent=b[0];$('bpauth').textContent='by '+b[2];$('bpgenre').textContent=b[1];$('bpm').style.display=b[9]?'inline-block':'none';$('bpsyn').textContent=b[11]||'';
+ $('bpcover').setAttribute('style',cvStyle(b));$('bpcover').textContent=b[10]?'':b[0];$('bprate').textContent='';$('bpstars').innerHTML='';$('bpcom').innerHTML='';$('bpmsg').textContent='';$('bpshare').textContent='Share';
+ $('bpshelf').textContent=shelfIds.indexOf(b[7])>-1?'On your shelf ✓':'Add to shelf';$('bpchs').innerHTML='<p class="sub">Loading…</p>';$('bpage').classList.add('on');$('bpage').scrollTop=0;track('open_page');
+ if(!b[7]||!sb){$('bpchs').innerHTML='<p class="sub">This is a sample story. Tap Read to try the reader.</p>';return}
+ sb.from('chapter_index').select('id,number,title,price_coins').eq('book_id',b[7]).order('number').then(function(r){var l=r.data||[];
+  $('bpchs').innerHTML=l.length?l.map(function(c,i){return '<div class="wish"><span>'+c.number+'. '+esc(c.title)+'</span><button class="vote" data-pc="'+i+'">'+(c.price_coins?c.price_coins+' coins':'Read free')+'</button></div>'}).join(''):'<p class="sub">No chapters yet.</p>';
+  all('[data-pc]').forEach(function(x){x.onclick=function(){openBook(b,+x.dataset.pc)}})});
+ showRate(b);drawMine(b);loadComments(b)}
+$('bpsend').onclick=function(){var m=function(t){$('bpmsg').textContent=t},v=$('bpin').value.trim();if(!pgBook||!pgBook[7]){m('Comments are for published stories.');return}if(!user){m('Please sign in first (You tab).');return}if(!v)return;
+ if(Date.now()-store('tr-last-cm',0)<15000){m('Please wait a few seconds before posting again.');return}
+ sb.from('comments').insert({book_id:pgBook[7],user_id:user.id,author_name:name(),body:v.slice(0,300)}).then(function(r){if(r.error){m(r.error.message);return}save('tr-last-cm',Date.now());$('bpin').value='';m('');loadComments(pgBook)})};
+$('bpread').onclick=function(){if(pgBook)openBook(pgBook)};
+$('bpclose').onclick=function(){$('bpage').classList.remove('on')};
+$('bpauth').onclick=function(){if(pgBook&&pgBook[8]){$('bpage').classList.remove('on');openAuthor(pgBook[8],pgBook[2])}};
+$('bpshare').onclick=function(){var b=pgBook;if(!b)return;var u=location.origin+location.pathname+(b[7]?'?b='+b[7]:''),t='Read “'+b[0]+'” on Taroni';track('share_story');
+ if(navigator.share)navigator.share({title:b[0],text:t,url:u}).catch(function(){});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}$('bpshare').textContent='Link copied ✓'}};
+
+function loadShelf(){shelfIds=[];if(!user||!sb){redraw();return}sb.from('shelf').select('book_id').eq('user_id',user.id).then(function(r){shelfIds=(r.data||[]).map(function(x){return x.book_id});redraw()})}
+$('bpshelf').onclick=function(){var b=pgBook;if(!b||!b[7])return;if(!user){$('bpmsg').textContent='Please sign in first (You tab).';return}var on=shelfIds.indexOf(b[7])>-1;
+ (on?sb.from('shelf').delete().eq('user_id',user.id).eq('book_id',b[7]):sb.from('shelf').insert({user_id:user.id,book_id:b[7]})).then(function(){if(on)shelfIds=shelfIds.filter(function(x){return x!==b[7]});else shelfIds.push(b[7]);$('bpshelf').textContent=on?'Add to shelf':'On your shelf ✓';redraw()})};
+$('lt-all').onclick=function(){libMode='all';$('lt-all').classList.add('on');$('lt-shelf').classList.remove('on');redraw()};
+$('lt-shelf').onclick=function(){libMode='shelf';$('lt-shelf').classList.add('on');$('lt-all').classList.remove('on');redraw();if(!user)$('shelf').innerHTML='<p class="sub">Sign in (You tab) to use your shelf.</p>'};
+
+var GENS=['Romance','Thriller','Fantasy','African Stories','Young Adult'],onbSel=[];
+function forYou(){var g=(prof&&prof.fav_genres)||[],l=g.length?books.filter(function(b){return g.indexOf(b[1])>-1}).slice(0,4):[];$('foryouh').style.display=l.length?'block':'none';shelf($('foryou'),l)}
+function showOnb(){onbSel=((prof&&prof.fav_genres)||[]).slice();$('onbchips').innerHTML=GENS.map(function(g){return '<button class="chip'+(onbSel.indexOf(g)>-1?' on':'')+'" data-og="'+g+'">'+g+'</button>'}).join('');
+ all('[data-og]').forEach(function(x){x.onclick=function(){var g=x.dataset.og,i=onbSel.indexOf(g);if(i>-1){onbSel.splice(i,1);x.classList.remove('on')}else{onbSel.push(g);x.classList.add('on')}}});$('onb').classList.add('on')}
+function saveGenres(sel){sb.from('profiles').update({fav_genres:sel}).eq('id',user.id).then(function(){if(prof)prof.fav_genres=sel;$('onb').classList.remove('on');forYou()})}
+$('onbdone').onclick=function(){saveGenres(onbSel)};$('onbskip').onclick=function(){saveGenres([])};$('genbtn').onclick=function(){if(prof)showOnb()};
+function maybeOnb(){if(prof&&prof.fav_genres===null&&!onbShown){onbShown=true;showOnb()}}
+
 /* Install as an app, and offline support */
 var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
 $('installbtn').onclick=function(){track('install_click');if(dp){dp.prompt();dp=null}else{$('installmsg').textContent='iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen.'}};
@@ -464,7 +523,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 /* Start */
 track('visit');
 authUI();refUI();drawContests();loadBooks();loadWishes();loadContests();redeemRef();
-if(sb)sb.auth.onAuthStateChange(function(ev,s){user=s?s.user:null;setTimeout(function(){authUI();loadProfile().then(function(){fillStudio()});redeemRef();loadContests();loadWishes();loadCont();loadNotes();checkAdmin()},0)});
+if(sb)sb.auth.onAuthStateChange(function(ev,s){user=s?s.user:null;setTimeout(function(){authUI();loadProfile().then(function(){fillStudio()});redeemRef();loadContests();loadWishes();loadCont();loadNotes();checkAdmin();loadShelf()},0)});
 
 /* Once Upon a Year, built from real reading data */
 var slides=[],si=0,recap=null;
