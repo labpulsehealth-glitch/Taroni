@@ -104,6 +104,7 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 
 <section class="view" id="v-fairy"><h1>Your Fairy Godmother</h1>
   <div class="card"><div id="chat" aria-live="polite"></div>
+  <div class="chips" id="fchips" style="margin-bottom:10px"></div>
   <div class="row"><input id="q" placeholder="Tell her what you love…" aria-label="Message the Fairy Godmother"><button class="btn" id="send">Ask</button></div>
   <p class="sub" style="font-size:.8rem;margin:10px 0 0">Prototype replies. The full build searches the real library.</p></div>
 </section>
@@ -280,22 +281,37 @@ $('qmake').onclick=function(){var c=document.createElement('canvas');c.width=c.h
  var u=c.toDataURL('image/png');$('qimg').src=u;$('qimg').style.display='block';$('qdl').href=u;$('qdl').style.display='inline-block';$('qshare').style.display='inline-block';
  $('qshare').onclick=function(){c.toBlob(function(bl){var f=new File([bl],'taroni-quote.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:'Read on Taroni'}).catch(function(){});else $('qdl').click()})}};
 
-/* Fairy Godmother: free, searches the real library */
-var GM={Romance:/romanc|love|slow|heart|kiss/,Thriller:/thrill|myster|crime|suspens|scandal|detective/,Fantasy:/fantas|magic|myth|fairy|dragon/,'African Stories':/afric|naij|lagos|home|yoruba|igbo|hausa/};
-function say(t,c,b){var d=document.createElement('div');d.className='msg '+c;d.textContent=t;if(b){var k=document.createElement('button');k.className='btn';k.style.cssText='display:block;margin-top:8px';k.textContent='Read “'+b[0]+'”';k.onclick=function(){openBook(b)};d.appendChild(k)}$('chat').appendChild(d);$('chat').scrollTop=1e5}
+/* Fairy Godmother: free, understands moods, tropes and tastes, and searches the real library */
+var MOODS=[[/romanc|love|slow.?burn|enemies|lovers|kiss|heart|crush|wedding|couple|dating|sad|cry|heartbreak|emotional/,'Romance'],[/thrill|myster|crime|murder|suspens|detective|scandal|twist|dark|scary|spy|secret|betray/,'Thriller'],[/fantas|magic|myth|fairy|dragon|kingdom|witch|spell|queen|prince|legend|ancestor/,'Fantasy'],[/afric|naij|lagos|yoruba|igbo|hausa|village|tradition|ghana|kenya|abuja|ibadan|benin/,'African Stories'],[/school|teen|campus|universit|coming.?of.?age|friendship|youth|student/,'Young Adult']];
+var STOP='the and for with about want need some any please book books story stories read reading something looking find give that this like love have show tell what your'.split(' '),fRec=[];
+function pickOne(a){return a[Math.floor(Math.random()*a.length)]}
+function say(t,c,bs){var d=document.createElement('div');d.className='msg '+c;d.textContent=t;(bs||[]).forEach(function(b){var k=document.createElement('button');k.className='btn';k.style.cssText='display:block;margin-top:8px;width:100%;text-align:left';k.textContent='Read “'+b[0]+'” ('+b[1]+')';k.onclick=function(){openPage(b)};d.appendChild(k)});$('chat').appendChild(d);$('chat').scrollTop=1e5}
+function addGo(label,view){var m=$('chat').lastChild,k=document.createElement('button');k.className='btn alt';k.style.cssText='display:block;margin-top:8px';k.textContent=label;k.onclick=function(){go(view)};m.appendChild(k)}
+function fScore(b,gs,toks){var s=0,t=(b[0]+' '+(b[11]||'')+' '+b[2]).toLowerCase(),fav=(prof&&prof.fav_genres)||[];if(gs.indexOf(b[1])>-1)s+=3;toks.forEach(function(w){if(b[0].toLowerCase().indexOf(w)>-1)s+=3;else if(t.indexOf(w)>-1)s+=2});if(fav.indexOf(b[1])>-1)s+=1;if(shelfIds.indexOf(b[7])>-1)s-=1;if(fRec.indexOf(b[0])>-1)s-=4;return s}
+function fairy(v){var low=v.toLowerCase(),gs=[];
+ if(/^(hi|hello|hey|yo|good (morning|afternoon|evening))\b/.test(low)&&low.length<26)return {t:'Good day, dear reader! Are you in the mood for a swoon, a shiver or a spell? Or simply say “surprise me”.'};
+ if(/thank|thx|appreciate/.test(low))return {t:'The pleasure is entirely mine, dear reader. Shall I find you another tale?'};
+ if(/who are you|what are you|are you (an? )?(ai|real|human|bot)/.test(low))return {t:'I am the Fairy Godmother of Taroni, a friendly guide here to help you find stories. I am not a person.'};
+ if(/\bwrit(e|er|ing)\b|author|publish/.test(low))return {t:'A writer in our midst! Open the Author Studio from the Home page and share your story with the world.',go:['Open Home','home']};
+ if(/\bwish\b|request|can.?t find|not here/.test(low))return {t:'Then make a wish! Post it in Reader Wishes and the authors shall hear you.',go:['Open Reader Wishes','community']};
+ var surprise=/surprise|anything|random|you choose|your pick|recommend/.test(low),fav=(prof&&prof.fav_genres)||[];
+ MOODS.forEach(function(m){if(m[0].test(low)&&gs.indexOf(m[1])<0)gs.push(m[1])});
+ var toks=low.split(/[^a-z0-9]+/).filter(function(w){return w.length>3&&STOP.indexOf(w)<0});
+ if(/(like|similar)/.test(low)&&shelfIds.length)books.filter(function(b){return shelfIds.indexOf(b[7])>-1}).slice(0,2).forEach(function(b){if(gs.indexOf(b[1])<0)gs.push(b[1])});
+ if(!gs.length&&!toks.length&&!surprise)return {t:'I should love to help! What are you in the mood for?',chips:1};
+ if(surprise&&!gs.length)gs=fav.slice();
+ var top=books.map(function(b){return [fScore(b,gs,toks),b]}).sort(function(a,b){return b[0]-a[0]}).filter(function(x){return x[0]>0||surprise}).slice(0,3).map(function(x){return x[1]});
+ if(!top.length)return {t:'Alas, nothing on our shelves matches that just yet. Make a wish, and the authors shall hear you!',go:['Open Reader Wishes','community']};
+ top.forEach(function(b){fRec.push(b[0])});
+ var why=gs.length?' for your '+gs[0].toLowerCase()+' mood':'';
+ return {t:pickOne(['Pray, allow me to propose','How delightful! May I suggest','Ah, I have just the thing:','Splendid taste! Consider'])+(top.length>1?' these tales':' this tale')+why+', dear reader.',b:top}}
 say('Dearest gentle reader, what tale shall quicken your heart this season?','fg');
-function ask2(){var v=$('q').value.trim();if(!v)return;track('fairy_ask');say(v,'me');$('q').value='';var low=v.toLowerCase(),g=null;
- if(/writ|author|publish/.test(low)){setTimeout(function(){say('A writer in our midst! The Author Studio awaits you on the Home page.','fg')},500);return}
- for(var k in GM){if(GM[k].test(low))g=k}
- var pool=g?books.filter(function(b){return b[1]===g}):books,pick=pool.length?pool[Math.floor(Math.random()*pool.length)]:null,r;
- if(g&&pick)r='How delightful! Pray, allow me to propose this '+g.toLowerCase()+' tale, dear reader.';
- else if(g)r='Alas, no such tale graces our shelves yet. Post a wish, and the authors shall hear you!';
- else{r='How delightfully mysterious! Allow me to surprise you with this tale.';pick=books[Math.floor(Math.random()*books.length)]}
- setTimeout(function(){say(r,'fg',pick)},500)}
+['Romance','Thriller','Fantasy','African stories','Young adult','Surprise me'].forEach(function(t){var k=document.createElement('button');k.className='chip';k.textContent=t;k.onclick=function(){$('q').value=t;ask()};$('fchips').appendChild(k)});
+function ask2(v){say(v,'me');$('q').value='';track('fairy_ask');var r=fairy(v);setTimeout(function(){say(r.t,'fg',r.b);if(r.go)addGo(r.go[0],r.go[1])},450)}
 function ask(){var v=$('q').value.trim();if(!v)return;
- var done=function(ok){if(ok)ask2();else{say(v,'me');$('q').value='';say('Dearest gentle reader, even fairies must rest. My wishes for today are spent. Pray return tomorrow!','fg')}};
- if(user&&sb){sb.rpc('fairy_use',{p_limit:15}).then(function(r){done(r.error?true:!!(r.data&&r.data.allowed))})}
- else{var k='fu-'+day(new Date()),n=store(k,0);if(n>=5){done(false);return}save(k,n+1);done(true)}}
+ var done=function(ok){if(ok)ask2(v);else{say(v,'me');$('q').value='';say('Dearest gentle reader, even fairies must rest. My wishes for today are spent. Pray return tomorrow!','fg')}};
+ if(user&&sb){sb.rpc('fairy_use',{p_limit:40}).then(function(r){done(r.error?true:!!(r.data&&r.data.allowed))})}
+ else{var k='fu-'+day(new Date()),n=store(k,0);if(n>=12){done(false);return}save(k,n+1);done(true)}}
 $('send').onclick=ask;$('q').onkeydown=function(e){if(e.key==='Enter')ask()};
 
 /* Reader Wishes (shared) */
