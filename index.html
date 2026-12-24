@@ -141,7 +141,8 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 <div class="sheet" id="reader">
   <div class="row sp"><button class="btn alt" id="rclose">Back</button><span class="pill" id="rgenre"></span></div>
   <h2 id="rtitle" style="margin-top:18px"></h2><p class="sub" id="rauth"></p>
-  <div class="row" style="flex-wrap:wrap;margin-bottom:14px"><button class="btn alt" id="fm">A−</button><button class="btn alt" id="fp">A+</button><button class="btn alt" id="music" aria-pressed="false">♪ Music: Off</button><button class="btn alt" id="save">Save offline</button></div>
+  <div class="row" style="flex-wrap:wrap;margin-bottom:14px"><button class="btn alt" id="fm">A−</button><button class="btn alt" id="fp">A+</button><button class="btn alt" id="music" aria-pressed="false">♪ Music: Off</button><button class="btn alt" id="save">Save offline</button><button class="btn alt" id="listen">▶ Read aloud</button><button class="btn alt" id="rec" style="display:none">Author audio</button></div>
+  <div id="aplayer" style="display:none;margin-bottom:14px"></div>
   <div id="mplayer" style="display:none;margin-bottom:14px"></div>
   <div class="chips" id="chlist"></div>
   <div id="rtext"><p>The harmattan wind carried the scent of woodsmoke across the compound, and Ada paused at the gate, certain that tonight something would change.</p><p>Inside, the lamps were already lit. Somewhere beyond the wall, a violin began to play, soft as a secret.</p></div>
@@ -182,8 +183,11 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
     <input id="st-ch" placeholder="Chapter title" maxlength="80">
     <textarea id="st-text" rows="10" placeholder="Start writing…"></textarea>
     <select id="st-price" aria-label="Price"><option value="0">Free</option><option value="10">10 coins (₦100)</option><option value="20">20 coins (₦200)</option><option value="30">30 coins (₦300)</option></select>
+    <select id="st-lib" aria-label="Taroni music library"><option value="">Or choose royalty-free music from the Taroni library…</option><option value="taroni:calm-evening">Calm Evening (calm, relaxing)</option><option value="taroni:midnight-mystery">Midnight Mystery (thriller, dark)</option><option value="taroni:rainy-window">Rainy Window (sad, reflective)</option><option value="taroni:moonlight-waltz">Moonlight Waltz (romance)</option><option value="taroni:enchanted-forest">Enchanted Forest (fantasy, magic)</option></select>
+    <audio id="st-prev" controls style="width:100%;display:none;margin-bottom:10px"></audio>
     <input id="st-music" placeholder="Music link, optional (https://…)">
     <p class="sub" id="st-mhint" style="margin:-4px 0 10px;font-size:.85rem">Paste a YouTube, Spotify, SoundCloud, Audiomack or Apple Music link, or an .mp3 link.</p>
+    <label class="sub" style="display:block;margin:6px 0 12px">Optional: your own audio recording of this chapter (mp3 or m4a, up to 15 MB)<input type="file" id="st-audio" accept="audio/*" style="margin-top:6px"></label>
     <button class="btn" id="st-pub">Publish chapter</button> <button class="btn alt" id="st-new" style="display:none">New chapter instead</button>
     <p class="sub" id="st-msg" style="margin:10px 0 0"></p>
     <button class="btn alt" id="st-delbook" style="margin-top:20px">Delete this story</button>
@@ -253,11 +257,11 @@ function touch(){if(user&&sb){sb.rpc('touch_streak').then(function(r){if(!r.erro
 $('streak').textContent=store('tr-streak',{n:0}).n;
 function setBody(t){curText=t;$('rtext').innerHTML=t.split(/\n+/).map(function(p){return '<p>'+esc(p)+'</p>'}).join('');$('qtext').value=(t.split(/\n+/).pop().split(/(?<=[.!?])\s/).pop()||'').slice(0,200)}
 function drawChs(){$('chlist').innerHTML=chs.map(function(c,i){return '<button class="chip'+(i===curCh?' on':'')+'" data-ch="'+i+'">'+c.n+(c.price?' · '+c.price+' coins':'')+'</button>'}).join('');all('[data-ch]').forEach(function(x){x.onclick=function(){showCh(+x.dataset.ch)}})}
-function showCh(i){curCh=i;drawChs();var c=chs[i];$('mplayer').innerHTML='';$('mplayer').style.display='none';cur[6]='';musicLabel();$('qimg').style.display='none';$('save').textContent='Save offline';
+function showCh(i){curCh=i;drawChs();var c=chs[i];$('mplayer').innerHTML='';$('mplayer').style.display='none';cur[6]='';musicLabel();stopSpeak();cur[12]='';recLabel();$('aplayer').innerHTML='';$('aplayer').style.display='none';$('qimg').style.display='none';$('save').textContent='Save offline';
  if(c.local){setBody(SAMPLE);return}
  var sv=store('ch:'+c.id,null);if(sv){setBody(sv);return}
- sb.from('chapters').select('content,music_url').eq('id',c.id).single().then(function(r){
-  if(r.data){cur[6]=r.data.music_url||'';musicLabel();setBody(r.data.content);track('read_chapter');if(user){sb.rpc('log_read',{p_chapter:c.id});if(cur[7])sb.from('bookmarks').upsert({user_id:user.id,book_id:cur[7],chapter_id:c.id,updated_at:new Date().toISOString()})}return}
+ sb.from('chapters').select('content,music_url,audio_url').eq('id',c.id).single().then(function(r){
+  if(r.data){cur[6]=r.data.music_url||'';musicLabel();cur[12]=r.data.audio_url||'';recLabel();setBody(r.data.content);track('read_chapter');if(user){sb.rpc('log_read',{p_chapter:c.id});if(cur[7])sb.from('bookmarks').upsert({user_id:user.id,book_id:cur[7],chapter_id:c.id,updated_at:new Date().toISOString()})}return}
   $('rtext').innerHTML='<p class="sub">This chapter costs '+c.price+' coins.</p><button class="btn" id="unl">Unlock ('+c.price+' coins)</button><p class="sub" id="umsg"></p>';
   $('unl').onclick=function(){if(!user){$('umsg').textContent='Please sign in first (You tab).';return}
    sb.rpc('unlock_chapter',{p_chapter:c.id}).then(function(x){if(x.error){$('umsg').textContent=x.error.message}else{loadProfile();showCh(i)}})}})}
@@ -267,7 +271,7 @@ function openBook(b,si0){track('open_book');cur=b;chs=[];curCh=null;$('rtitle').
  sb.from('chapter_index').select('id,number,title,price_coins').eq('book_id',b[7]).order('number').then(function(r){chs=(r.data||[]).map(function(c){return {id:c.id,n:c.number,title:c.title,price:c.price_coins}});drawChs();if(!chs.length){$('rtext').innerHTML='<p class="sub">No chapters yet.</p>';return}
   if(si0!=null){showCh(si0);return}if(!user){showCh(0);return}
   sb.from('bookmarks').select('chapter_id').eq('user_id',user.id).eq('book_id',b[7]).then(function(x){var i=0;if(x.data&&x.data[0]){var k=chs.findIndex(function(c){return c.id===x.data[0].chapter_id});if(k>-1)i=k}showCh(i)})})}
-$('rclose').onclick=function(){$('reader').classList.remove('on')};
+$('rclose').onclick=function(){$('reader').classList.remove('on');stopSpeak()};
 function size(d){fs=Math.max(14,Math.min(28,fs+d));$('rtext').style.fontSize=fs+'px'}
 $('fm').onclick=function(){size(-2)};$('fp').onclick=function(){size(2)};size(0);
 $('save').onclick=function(){var c=chs[curCh];if(c&&c.id&&curText){save('ch:'+c.id,curText);$('save').textContent='Saved offline ✓'}else if(c&&c.local){$('save').textContent='Saved offline ✓'}};
@@ -341,7 +345,7 @@ function authUI(){$('auth').innerHTML=user?'<h3>Signed in</h3><p class="sub" sty
   track('signin_sent');sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){$('am').textContent=r.error?r.error.message:'Check your email for the sign-in link.'})}}}
 function refUI(){var c=prof&&prof.referral_code;link=c?location.origin+location.pathname+'?ref='+c:'';$('ref').value=link||'Sign in to get your invite link'}
 function loadProfile(){if(!user||!sb){prof=null;$('coins').textContent='0';refUI();fillProf();return Promise.resolve()}
- return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio,author_terms_at,fav_genres').eq('id',user.id).single().then(function(r){if(r.error)return sb.from('profiles').select('display_name,coins,referral_code,streak_days').eq('id',user.id).single();return r}).then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=prof.streak_days}fillProf();refUI();forYou();maybeOnb()})}
+ return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio,author_terms_at,fav_genres,is_premium').eq('id',user.id).single().then(function(r){if(r.error)return sb.from('profiles').select('display_name,coins,referral_code,streak_days').eq('id',user.id).single();return r}).then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=prof.streak_days}fillProf();refUI();forYou();maybeOnb()})}
 function redeemRef(){var m=location.search.match(/ref=([\w-]+)/);if(m){save('tr-pending-ref',m[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}}
  var p=store('tr-pending-ref',null);if(p&&user&&sb){sb.rpc('redeem_referral',{p_code:p}).then(function(){save('tr-pending-ref',null);loadProfile()})}}
 $('copy').onclick=function(){if(!link)return;try{navigator.clipboard.writeText(link)}catch(e){}$('copy').textContent='Copied ✓'};
@@ -376,18 +380,21 @@ $('st-create').onclick=function(){var m=function(t){$('st-msg0').textContent=t},
  m('Creating…');var mk=function(url){return sb.from('books').insert({author_id:user.id,title:t,genre:$('st-genre').value,synopsis:$('st-syn').value.trim().slice(0,140)||null,author_name:name(),mature:$('st-mature').checked,cover_url:url||null}).select('id').single()};
  var cf=$('st-cover').files[0];(cf?upImg('covers',cf,600).then(mk):mk(null)).then(function(r){if(r.error){m(r.error.message);return}
   $('st-title').value='';$('st-syn').value='';$('st-cover').value='';$('st-mature').checked=false;loadBooks();openWrite([t,'','','','',0,'',r.data.id])}).catch(function(e){m('Could not create the story: '+(e.message||e))})};
-function clearWrite(){editId=null;$('st-ch').value='';$('st-text').value='';$('st-music').value='';$('st-price').value='0';$('whead').textContent='New chapter';$('st-pub').textContent='Publish chapter';$('st-new').style.display='none'}
+function clearWrite(){editId=null;$('st-audio').value='';$('st-lib').value='';$('st-prev').pause();$('st-prev').style.display='none';$('st-ch').value='';$('st-text').value='';$('st-music').value='';$('st-price').value='0';$('whead').textContent='New chapter';$('st-pub').textContent='Publish chapter';$('st-new').style.display='none'}
 function openWrite(b){curBook={id:b[7],title:b[0]};$('wtitle').textContent=b[0];$('st-msg').textContent='';clearWrite();stepShow('write');loadMyChs()}
 $('st-new').onclick=function(){clearWrite();$('st-msg').textContent=''};
 $('openstudio').onclick=function(){openStudio()};$('sclose2').onclick=function(){$('studio').classList.remove('on')};
 $('st-pub').onclick=function(){var msg=function(t){$('st-msg').textContent=t};
  if(!user||!curBook){msg('Please sign in first (You tab).');return}
- var ct=$('st-ch').value.trim()||'Chapter',x=$('st-text').value.trim(),mu=$('st-music').value.trim(),price=+$('st-price').value;
+ var ct=$('st-ch').value.trim()||'Chapter',x=$('st-text').value.trim(),mu=$('st-music').value.trim(),price=+$('st-price').value,af=$('st-audio').files[0];
  if(x.length<20){msg('Please write a little more first.');return}
- if(mu&&!/^https?:\/\//.test(mu)){msg('The music link must start with https://');return}
- if(editId){sb.from('chapters').update({title:ct,content:x,price_coins:price,music_url:mu||null}).eq('id',editId).then(function(r){msg(r.error?r.error.message:'Changes saved.');if(!r.error){clearWrite();loadMyChs()}});return}
- msg('Publishing…');
- sb.from('chapters').select('number').eq('book_id',curBook.id).order('number',{ascending:false}).limit(1).then(function(r){var n=(r.data&&r.data[0]?r.data[0].number:0)+1;return sb.from('chapters').insert({book_id:curBook.id,number:n,title:ct,content:x,price_coins:price,music_url:mu||null})}).then(function(r){if(r.error){msg(r.error.message);return}msg('Chapter published! Write the next one whenever you are ready.');clearWrite();loadMyChs();loadBooks()})};
+ if(mu&&!/^(https?:\/\/|taroni:)/.test(mu)){msg('The music link must start with https://');return}
+ msg(af?'Uploading your audio…':editId?'Saving…':'Publishing…');
+ (af?upAudio(af):Promise.resolve(null)).then(function(aurl){
+  var body={title:ct,content:x,price_coins:price,music_url:mu||null};if(aurl)body.audio_url=aurl;
+  if(editId)return sb.from('chapters').update(body).eq('id',editId).then(function(r){return {r:r,edit:1}});
+  return sb.from('chapters').select('number').eq('book_id',curBook.id).order('number',{ascending:false}).limit(1).then(function(q){body.book_id=curBook.id;body.number=(q.data&&q.data[0]?q.data[0].number:0)+1;return sb.from('chapters').insert(body).then(function(r){return {r:r}})})
+ }).then(function(o){if(o.r.error){msg(o.r.error.message);return}msg(o.edit?'Changes saved.':'Chapter published! Write the next one whenever you are ready.');clearWrite();loadMyChs();if(!o.edit)loadBooks()}).catch(function(e){msg('Upload failed: '+(e.message||e))})};
 
 /* Waitlist (saved in the database) */
 $('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('joined').textContent='Dearest gentle reader, that email looks a little lost. Could you check it for me?';return}
@@ -398,7 +405,7 @@ $('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.te
 var CONTACT='ayoolanipekunfaith@gmail.com';
 var LEGAL={terms:['Terms of Use',['Welcome to Taroni. By using Taroni you agree to these terms. If you do not agree, please do not use the service.','Age. You must be 16 or older. Stories marked 18+ are for adults only.','Your account. Keep your sign-in email secure. You are responsible for what you post.','Your stories. You own your work. By publishing on Taroni you allow us to display it on the platform and to promote it. You can remove your work at any time.','What you must not post. Content you do not have the right to share, including copyrighted books or songs; hate speech, harassment or threats; sexual content involving minors; content that promotes violence; spam or scams.','Music. Link to songs only through official music services, or use royalty-free music or your own originals. Do not upload copyrighted music.','Coins and payments. Coins unlock chapters and cannot be exchanged for cash. Authors receive 70% of net revenue from their chapters, after payment-provider fees. Payouts begin when payments launch.','Moderation. We may remove content or accounts that break these terms or the law.','Early access. Taroni is provided as it is while we are in early access, and we do not promise uninterrupted service.','Changes and law. We may update these terms. They are governed by the laws of Nigeria.','Contact: '+CONTACT]],
 privacy:['Privacy Policy',['What we collect. Your email address, display name, what you read (chapters, minutes and genres), the stories, wishes and messages you post, your coin balance and streak, basic technical data, and anonymous usage statistics (which pages are opened) tied to a random ID in your browser, not to your name.','Why. To sign you in, show your library, track streaks, build your Once Upon a Year recap, pay authors, keep the community safe and improve Taroni.','Who sees it. Your display name and what you post are visible to other readers. Your reading history is private to you. Authors see totals for their own stories, not who read them.','Where it is kept. With our service providers, including Supabase (database and sign-in) and Netlify (website hosting). We do not sell your data.','Your choices. You can ask us to access, correct or delete your data by emailing '+CONTACT+'. We aim to handle personal data in line with the Nigeria Data Protection Act 2023.','Age. Taroni is for people aged 16 and over.','Storage. We use your browser’s storage to keep you signed in and to save chapters for offline reading.']],
-author:['Author Terms',['You own your stories. While a story is published, you allow Taroni to show it to readers and to promote it.','Only publish work you wrote or have permission to publish. Do not copy other people’s stories.','Mark stories with mature themes as 18+. Do not publish sexual content involving minors, hate speech, harassment, threats or content that promotes violence.','Music. Add music only through official links, royalty-free tracks or your own original songs. Do not use copyrighted music you do not control.','Earnings. You receive 70% of net revenue from your paid chapters, after payment-provider fees. Payouts begin when payments launch. Chapter prices may be tested between NGN 100 and NGN 300.','You can edit or delete chapters and stories at any time. We may remove content that breaks these terms or the law, and may close the accounts of repeat offenders.','Contact: '+CONTACT]],
+author:['Author Terms',['You own your stories. While a story is published, you allow Taroni to show it to readers and to promote it.','Only publish work you wrote or have permission to publish. Do not copy other people’s stories.','Mark stories with mature themes as 18+. Do not publish sexual content involving minors, hate speech, harassment, threats or content that promotes violence.','Music. Add music only through official links, royalty-free tracks or your own original songs. Do not use copyrighted music you do not control.','Audio. Only upload recordings you made yourself, or have permission to share, and do not include copyrighted music in them. The Taroni music library is free for you to use in your stories.','Earnings. You receive 70% of net revenue from your paid chapters, after payment-provider fees. Payouts begin when payments launch. Chapter prices may be tested between NGN 100 and NGN 300.','You can edit or delete chapters and stories at any time. We may remove content that breaks these terms or the law, and may close the accounts of repeat offenders.','Contact: '+CONTACT]],
 copyright:['Copyright and Takedown',['Taroni respects the rights of authors and artists. Only post stories and music you created or have permission to share.','To report infringement, email '+CONTACT+' with: your name and contact details; the link to the content; the work you say it infringes, with proof that you own or represent it; and a statement that you believe in good faith the use is not authorised.','We review reports promptly, may remove the content while we check, and will tell the person who posted it. They can reply if they believe it was removed by mistake.','People who repeatedly infringe will lose their accounts.','You can also use the Report button on any story.']]};
 function openLegal(k){var d=LEGAL[k];$('ltitle').textContent=d[0];$('lbody').innerHTML=d[1].map(function(p){return '<p>'+esc(p)+'</p>'}).join('');$('legal').classList.add('on');$('legal').scrollTop=0}
 document.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('[data-legal]'):null;if(t)openLegal(t.dataset.legal)});
@@ -412,8 +419,8 @@ var editId=null;
 function upImg(bucket,file,w){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var s=Math.min(1,w/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  c.toBlob(function(bl){var path=user.id+'/'+Date.now()+'.jpg';sb.storage.from(bucket).upload(path,bl,{contentType:'image/jpeg',upsert:true}).then(function(r){if(r.error){rej(r.error);return}res(sb.storage.from(bucket).getPublicUrl(path).data.publicUrl)})},'image/jpeg',.85)};im.onerror=function(){rej(new Error('Could not read that image'))};im.src=u})}
 function loadMyChs(){$('mychs').innerHTML='';if(!curBook||!sb)return;
- sb.from('chapters').select('id,number,title,content,price_coins,music_url').eq('book_id',curBook.id).order('number').then(function(r){var l=r.data||[];
-  $('mychs').innerHTML=l.length?'<div class="card"><h3>Chapters</h3>'+l.map(function(c,i){return '<div class="wish"><span>'+c.number+'. '+esc(c.title)+'</span><span class="row"><button class="vote" data-ec="'+i+'">Edit</button><button class="vote" data-dc="'+i+'">Delete</button></span></div>'}).join('')+'</div>':'<p class="sub">No chapters yet. Start writing below.</p>';
+ sb.from('chapters').select('id,number,title,content,price_coins,music_url,audio_url').eq('book_id',curBook.id).order('number').then(function(r){var l=r.data||[];
+  $('mychs').innerHTML=l.length?'<div class="card"><h3>Chapters</h3>'+l.map(function(c,i){return '<div class="wish"><span>'+c.number+'. '+esc(c.title)+(c.audio_url?' · audio':'')+'</span><span class="row"><button class="vote" data-ec="'+i+'">Edit</button><button class="vote" data-dc="'+i+'">Delete</button></span></div>'}).join('')+'</div>':'<p class="sub">No chapters yet. Start writing below.</p>';
   all('[data-ec]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.ec];editId=c.id;$('st-ch').value=c.title;$('st-text').value=c.content;$('st-price').value=String(c.price_coins);$('st-music').value=c.music_url||'';$('whead').textContent='Editing chapter '+c.number;$('st-pub').textContent='Save changes';$('st-new').style.display='inline-block';$('st-msg').textContent='';$('studio').scrollTop=$('whead').offsetTop}});
   all('[data-dc]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.dc];if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return}
    sb.from('chapters').delete().eq('id',c.id).then(function(x){$('st-msg').textContent=x.error?x.error.message:'Chapter deleted.';clearWrite();loadMyChs()})}})})}
@@ -450,7 +457,7 @@ $('csend').onclick=function(){var o=$('cmsgout'),m=$('cmsg').value.trim(),e=$('c
  sb.from('messages').insert({user_id:user?user.id:null,name:$('cname').value.trim().slice(0,60)||null,email:e,message:m.slice(0,1000)}).then(function(r){if(r.error){o.textContent='Oh dear, my wand fizzled. Please try again in a moment.';return}save('tr-last-msg',Date.now());$('cmsg').value='';o.textContent='Thank you! We will reply by email.'})};
 
 /* In-reader music player (official embeds only), inline sign-in, founder dashboard */
-function embedFor(u){try{var x=new URL(u),h=x.hostname.replace(/^www\./,''),p=x.pathname,m,v;
+function embedFor(u){if(/^taroni:/.test(u))return {h:'Taroni music',a:location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'')+'assets/sound-'+u.slice(7).replace(/[^a-z-]/g,'')+'.mp3',loop:1};try{var x=new URL(u),h=x.hostname.replace(/^www\./,''),p=x.pathname,m,v;
  if(h==='youtu.be'&&p.length>1)return {h:'YouTube',s:'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(p.slice(1))+'?rel=0',t:220};
  if(h==='youtube.com'||h==='m.youtube.com'||h==='music.youtube.com'){v=x.searchParams.get('v');if(v)return {h:'YouTube',s:'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v)+'?rel=0',t:220}}
  if(h==='open.spotify.com'&&(m=p.match(/^\/(?:intl-\w+\/)?(track|album|playlist|episode|show|artist)\/(\w+)/)))return {h:'Spotify',s:'https://open.spotify.com/embed/'+m[1]+'/'+m[2],t:m[1]==='track'?152:352};
@@ -463,11 +470,11 @@ $('music').onclick=function(){var u=cur&&cur[6];if(!u)return;var pl=$('mplayer')
  if(pl.style.display==='block'){pl.style.display='none';pl.innerHTML='';$('music').textContent='♪ Play music';return}
  var e=embedFor(u);if(!e){window.open(u,'_blank','noopener');return}
  if(user&&chs[curCh]&&chs[curCh].id)sb.rpc('log_music',{p_chapter:chs[curCh].id});
- if(e.a){var a=document.createElement('audio');a.controls=true;a.src=e.a;a.style.width='100%';pl.innerHTML='';pl.appendChild(a)}
+ if(e.a){var a=document.createElement('audio');a.controls=true;a.src=e.a;a.loop=!!e.loop;a.style.width='100%';pl.innerHTML='';pl.appendChild(a)}
  else{var f=document.createElement('iframe');f.src=e.s;f.height=e.t;f.style.cssText='width:100%;border:0;border-radius:12px';f.allow='autoplay; encrypted-media; clipboard-write';f.loading='lazy';f.referrerPolicy='strict-origin-when-cross-origin';f.title=e.h+' music player';pl.innerHTML='';pl.appendChild(f)}
  pl.style.display='block';$('music').textContent='♪ Hide music player'};
 $('st-music').oninput=function(){var u=$('st-music').value.trim(),m=$('st-mhint');if(!u){m.textContent='Paste a YouTube, Spotify, SoundCloud, Audiomack or Apple Music link, or an .mp3 link.';return}
- if(!/^https?:\/\//.test(u)){m.textContent='The link must start with https://';return}var e=embedFor(u);m.textContent=e?'✓ '+e.h+' link recognised. It will play inside the reader.':'This link will open in a new tab, because it cannot play inside the reader.'};
+ if(!/^(https?:\/\/|taroni:)/.test(u)){m.textContent='The link must start with https://';return}var e=embedFor(u);m.textContent=e?'✓ '+e.h+' link recognised. It will play inside the reader.':'This link will open in a new tab, because it cannot play inside the reader.'};
 
 function sendLink(e,out){if(!/^\S+@\S+\.\S+$/.test(e)){out.textContent='Dearest gentle reader, that email looks a little lost. Could you check it?';return}track('signin_sent');
  sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){out.textContent=r.error?r.error.message:'Check your email for the sign-in link, and open it in this same browser.'})}
@@ -530,6 +537,25 @@ function showOnb(){onbSel=((prof&&prof.fav_genres)||[]).slice();$('onbchips').in
 function saveGenres(sel){sb.from('profiles').update({fav_genres:sel}).eq('id',user.id).then(function(){if(prof)prof.fav_genres=sel;$('onb').classList.remove('on');forYou()})}
 $('onbdone').onclick=function(){saveGenres(onbSel)};$('onbskip').onclick=function(){saveGenres([])};$('genbtn').onclick=function(){if(prof)showOnb()};
 function maybeOnb(){if(prof&&prof.fav_genres===null&&!onbShown){onbShown=true;showOnb()}}
+
+/* Read aloud (free phone voice), author audio, royalty-free library, audio upload */
+var AUDIO_PREMIUM=false; /* set to true when Premium payments launch: author audio then needs a Premium account */
+var tts=window.speechSynthesis,talking=false;
+function stopSpeak(){try{if(tts)tts.cancel()}catch(e){}talking=false;$('listen').textContent='▶ Read aloud'}
+function pickVoice(){var v=(tts.getVoices&&tts.getVoices())||[],f=function(p){return v.filter(function(x){return x.lang.toLowerCase().indexOf(p)===0})[0]};return f('en-ng')||f('en-gb')||f('en-us')||f('en')||null}
+$('listen').onclick=function(){if(!tts){$('listen').textContent='Not supported on this phone';return}
+ if(talking){stopSpeak();return}
+ if(!curText)return;track('listen_tts');var parts=(curText.replace(/\s+/g,' ').match(/[^.!?]+[.!?]*/g)||[curText]).filter(function(s){return s.trim()}),voice=pickVoice();
+ parts.forEach(function(s,i){var u=new SpeechSynthesisUtterance(s.trim());if(voice){u.voice=voice;u.lang=voice.lang}if(i===parts.length-1)u.onend=stopSpeak;tts.speak(u)});talking=true;$('listen').textContent='■ Stop'};
+document.addEventListener('visibilitychange',function(){if(document.hidden)stopSpeak()});
+function recLabel(){var a=cur&&cur[12],lock=a&&AUDIO_PREMIUM&&!(prof&&prof.is_premium);$('rec').style.display=a?'inline-block':'none';$('rec').textContent=lock?'Author audio (Premium)':'♫ Author audio'}
+$('rec').onclick=function(){var a=cur&&cur[12];if(!a)return;if(AUDIO_PREMIUM&&!(prof&&prof.is_premium)){$('rec').textContent='Premium opens when payments launch';return}
+ var pl=$('aplayer');if(pl.style.display==='block'){pl.style.display='none';pl.innerHTML='';recLabel();return}
+ stopSpeak();var el=document.createElement('audio');el.controls=true;el.preload='none';el.src=a;el.style.width='100%';pl.innerHTML='';pl.appendChild(el);pl.style.display='block';$('rec').textContent='Hide author audio';track('play_author_audio')};
+function upAudio(file){return new Promise(function(res,rej){if(file.size>15728640){rej(new Error('Audio must be 15 MB or smaller'));return}
+ var ext=((file.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3').slice(0,5),path=user.id+'/'+Date.now()+'.'+ext;
+ sb.storage.from('audio').upload(path,file,{contentType:file.type||'audio/mpeg',upsert:true}).then(function(r){if(r.error){rej(r.error);return}res(sb.storage.from('audio').getPublicUrl(path).data.publicUrl)})})}
+$('st-lib').onchange=function(){var v=$('st-lib').value,pv=$('st-prev');$('st-music').value=v;$('st-music').oninput();if(v){pv.src='assets/sound-'+v.slice(7)+'.mp3';pv.loop=true;pv.style.display='block'}else{pv.pause();pv.style.display='none'}};
 
 /* Install as an app, and offline support */
 var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
