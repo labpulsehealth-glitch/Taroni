@@ -73,6 +73,12 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 #reader{z-index:35}#rauth{text-decoration:underline;cursor:pointer}
 #onb{z-index:45}#bpage{z-index:30}
 #abody input,#abody textarea{margin-bottom:10px}
+#roomsheet.on{display:flex;flex-direction:column;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#rmsgs{flex:1;overflow-y:auto;padding:12px 0}#rmsgs .rm{background:var(--deep);border:2px solid var(--lav);border-radius:12px;padding:8px 12px;margin-bottom:8px;max-width:88%;overflow-wrap:anywhere}#rmsgs .rm.me{margin-left:auto;background:var(--violet)}
+#rcomp{padding-top:8px;border-top:2px solid var(--lav)}
+#trend,#foryou{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 12px;scrollbar-width:none}
+#trend::-webkit-scrollbar,#foryou::-webkit-scrollbar{display:none}
+#trend .book,#foryou .book{flex:0 0 44%;max-width:190px;scroll-snap-align:start}
 </style>
 </head>
 <body>
@@ -93,8 +99,8 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
   <div class="card" id="homecontest" style="display:none"><span class="pill">Contest</span><h3 style="margin-top:8px" id="hcname"></h3><p class="sub" style="margin:0 0 12px" id="hcinfo"></p><button class="btn" data-go="profile">See contests</button></div>
   <div class="card" id="contcard" style="display:none"><h3>Continue reading</h3><p class="sub" id="contname" style="margin:0 0 12px"></p><button class="btn" id="contbtn">Continue</button></div>
   <div class="card"><h3>Write your own story</h3><p class="sub" style="margin:0 0 12px">Publish, set prices and earn 70% of net.</p><button class="btn" id="openstudio">Open Author Studio</button></div>
-  <h3 id="foryouh" style="display:none">Picked for you</h3><div class="shelf" id="foryou" style="margin-bottom:20px"></div>
-  <h3>Trending</h3><div class="shelf" id="trend"></div>
+  <h3 id="foryouh" style="display:none">Picked for you <span class="sub" style="font-size:.75rem;font-weight:400">swipe →</span></h3><div class="shelf" id="foryou" style="margin-bottom:20px"></div>
+  <h3>Trending <span class="sub" style="font-size:.75rem;font-weight:400">swipe →</span></h3><div class="shelf" id="trend"></div>
 </section>
 
 <section class="view" id="v-library"><h1>Library</h1><p class="sub">Tap a story to see its page.</p>
@@ -110,15 +116,14 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
   <p class="sub" style="font-size:.8rem;margin:10px 0 0">Prototype replies. The full build searches the real library.</p></div>
 </section>
 
-<section class="view" id="v-community"><h1>Find your people</h1>
-  <div class="chips" id="chips"></div><div class="card"><h3 id="roomname">Choose a genre room</h3><div id="posts"></div><div class="row"><input id="rin" placeholder="Say something kind…" aria-label="Message"><button class="btn" id="rsend">Post</button></div><p class="sub" style="font-size:.8rem;margin:10px 0 0">Demo: messages stay on this device until the real database is connected.</p></div>
+<section class="view" id="v-community"><h1>Find your people</h1><p class="sub">Tap a genre to join the conversation.</p><div class="shelf" id="roomgrid" style="margin-bottom:24px"></div>
   <h3>Reader Wishes</h3><p class="sub">Can’t find it? Wish for it. Authors see what readers want.</p><div class="card"><input id="wtext" placeholder="I wish there was a story about…" maxlength="140" aria-label="Your wish"><select id="wgenre" aria-label="Genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option><option>Any genre</option></select><button class="btn" id="wpost">Post my wish</button><p class="sub" id="wmsg" style="margin:10px 0 0"></p></div>
   <div class="card" id="wishlist"></div>
 </section>
 
 <section class="view" id="v-profile"><h1>You</h1>
   <div class="card" id="auth"></div>
-  <div class="card" id="profcard" style="display:none"><h3>Your profile</h3><div class="row" style="margin-bottom:10px"><img id="avimg" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><input id="avfile" type="file" accept="image/*" aria-label="Profile photo"></div><input id="pname" placeholder="Display name" maxlength="40" style="margin-bottom:10px"><textarea id="pbio" rows="2" maxlength="160" placeholder="Short bio" style="margin-bottom:10px"></textarea><button class="btn" id="psave">Save profile</button> <button class="btn alt" id="genbtn">My genres</button><p class="sub" id="pmsg" style="margin:10px 0 0"></p></div>
+  <div class="card" id="profcard" style="display:none"><h3>Your profile</h3><div id="pview" style="display:none"><div class="row" style="margin-bottom:12px"><img id="pvimg" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><div><b id="pvname"></b><p class="sub" id="pvbio" style="margin:4px 0 0"></p></div></div><button class="btn" id="pedit">Edit profile</button> <button class="btn alt" id="genbtn2">My genres</button><p class="sub" id="pvmsg" style="margin:10px 0 0"></p></div><div id="pform"><div class="row" style="margin-bottom:10px"><img id="avimg" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><input id="avfile" type="file" accept="image/*" aria-label="Profile photo"></div><input id="pname" placeholder="Display name" maxlength="40" style="margin-bottom:10px"><textarea id="pbio" rows="2" maxlength="160" placeholder="Short bio" style="margin-bottom:10px"></textarea><button class="btn" id="psave">Save profile</button> <button class="btn alt" id="genbtn">My genres</button><p class="sub" id="pmsg" style="margin:10px 0 0"></p></div></div>
   <div class="card" id="admincard" style="display:none"><h3>Founder dashboard</h3><p class="sub" style="margin:0 0 12px">Numbers, reports, messages, waitlist and story controls.</p><button class="btn" id="adminbtn">Open dashboard</button></div>
   <div class="card"><h3>Contact us</h3><input id="cname" placeholder="Your name" maxlength="60" style="margin-bottom:10px"><input id="cemail" type="email" placeholder="Your email" maxlength="120" style="margin-bottom:10px"><textarea id="cmsg" rows="3" maxlength="1000" placeholder="How can we help?" style="margin-bottom:10px"></textarea><input id="chp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px"><button class="btn" id="csend">Send message</button><p class="sub" id="cmsgout" style="margin:10px 0 0"></p></div>
   <div class="card"><button class="link" data-legal="terms">Terms</button> · <button class="link" data-legal="privacy">Privacy</button> · <button class="link" data-legal="copyright">Copyright</button></div>
@@ -210,6 +215,7 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 </div>
 <div class="sheet" id="onb"><h2 style="margin-top:30px">What do you love to read?</h2><p class="sub">Pick a few. Your home page and Fairy Godmother will remember.</p><div class="chips" id="onbchips"></div><button class="btn" id="onbdone">Done</button> <button class="btn alt" id="onbskip">Skip</button></div>
 <div class="sheet" id="notes"><div class="row sp"><button class="btn alt" id="nclose">Back</button><button class="btn alt" id="nread">Mark all read</button></div><h2 style="margin-top:18px">Notifications</h2><div id="nlist"></div></div>
+<div class="sheet" id="roomsheet"><div class="row sp" style="padding-bottom:10px;border-bottom:2px solid var(--lav)"><button class="btn alt" id="rback">Back</button><h3 id="rtitle2" style="margin:0"></h3></div><div id="rmsgs"></div><div id="rcomp"><p class="sub" id="rerr" style="margin:0 0 6px;color:var(--gold)"></p><div class="row"><textarea id="rin" rows="1" maxlength="300" placeholder="Write a message…" aria-label="Message" style="margin:0"></textarea><button class="btn" id="rsend">Send</button></div></div></div>
 <div class="sheet" id="legal"><div class="row sp"><button class="btn alt" id="lclose">Back</button></div><h2 id="ltitle" style="margin-top:18px"></h2><div id="lbody"></div></div>
 
 <div id="story" role="dialog" aria-label="Once Upon a Year"><div id="bars"></div><div id="sbody"></div><button class="btn" id="snext" style="align-self:center;margin-top:30px">Next</button><button class="btn alt" id="sclose" style="align-self:center;margin-top:12px">Close</button></div>
@@ -247,7 +253,7 @@ function shelf(el,list){el.innerHTML=list.map(function(b,i){return '<button clas
  all('#'+el.id+' .book').forEach(function(x){x.onclick=function(){openPage(list[+x.dataset.b])}})}
 function redraw(){var q=$('lq').value.trim().toLowerCase(),g=$('lg').value,s=$('ls').value,l=books.filter(function(b){return(libMode==='all'||(libMode==='shelf'&&shelfIds.indexOf(b[7])>-1)||(libMode==='audio'&&audioIds.indexOf(b[7])>-1))&&(!g||b[1]===g)&&(!q||(b[0]+' '+b[2]).toLowerCase().indexOf(q)>-1)});
  if(s==='old')l=l.slice().reverse();if(s==='az')l=l.slice().sort(function(a,b){return a[0].localeCompare(b[0])});
- shelf($('shelf'),l);shelf($('trend'),books.slice(0,2));forYou();if(!l.length)$('shelf').innerHTML='<p class="sub">'+(libMode==='audio'?'No audiobooks yet. Authors are adding recordings soon.':'No stories match.')+'</p>'}
+ shelf($('shelf'),l);shelf($('trend'),books.slice(0,8));forYou();if(!l.length)$('shelf').innerHTML='<p class="sub">'+(libMode==='audio'?'No audiobooks yet. Authors are adding recordings soon.':'No stories match.')+'</p>'}
 $('lq').oninput=redraw;$('lg').onchange=redraw;$('ls').onchange=redraw;
 function loadBooks(){if(!sb){redraw();return}
  sb.from('books').select('id,title,genre,author_name,author_id,mature,cover_url,synopsis').order('created_at',{ascending:false}).then(function(r){
@@ -333,16 +339,26 @@ $('wpost').onclick=function(){var t=$('wtext').value.trim().slice(0,140);if(t.le
  if(!user){$('wmsg').textContent='Please sign in first (You tab).';return}
  sb.from('wishes').insert({user_id:user.id,text:t,genre:$('wgenre').value,author_name:name()}).then(function(r){if(r.error){$('wmsg').textContent=r.error.message;return}$('wtext').value='';$('wmsg').textContent='Your wish is posted. Authors can see it and write it.';loadWishes()})};
 
-/* Community rooms (shared) */
-var GEN=['Romance','Thriller','Fantasy','African Stories','Young Adult'];
-function loadRoom(){if(!room||!sb)return;$('roomname').textContent=room+' room';
- sb.from('posts').select('id,author_name,body').eq('genre',room).order('created_at',{ascending:false}).limit(30).then(function(r){var p=(r.data||[]).reverse();
-  $('posts').innerHTML=p.length?p.map(function(m){return '<p style="margin:0 0 8px"><b>'+esc(m.author_name||'Reader')+':</b> '+esc(m.body)+' <button class="link" style="font-size:.75rem" data-rp="'+m.id+'">Report</button></p>'}).join(''):'<p class="sub" style="margin:0 0 8px">Be the first to say hello.</p>';
-  all('[data-rp]').forEach(function(x){x.onclick=function(){if(!user){x.textContent='Sign in to report';return}sb.from('reports').insert({user_id:user.id,target_type:'post',target_id:x.dataset.rp,reason:'Community post'}).then(function(){x.textContent='Reported ✓'})}})})}
-GEN.forEach(function(g){var b=document.createElement('button');b.className='chip';b.textContent=g;b.onclick=function(){room=g;all('#chips .chip').forEach(function(c){c.classList.remove('on')});b.classList.add('on');loadRoom()};$('chips').appendChild(b)});
-$('rsend').onclick=function(){var v=$('rin').value.trim();if(!room){$('roomname').textContent='Pick a genre room first';return}if(!v)return;
- if(!user){$('roomname').textContent='Sign in (You tab) to post';return}
- sb.from('posts').insert({genre:room,user_id:user.id,author_name:name(),body:v.slice(0,300)}).then(function(r){if(r.error){$('roomname').textContent=r.error.message;return}$('rin').value='';loadRoom()})};
+/* Community rooms: each genre opens as a full page that saves every message */
+var GEN=[['Romance','Love, longing and happily-ever-afters'],['Thriller','Twists, secrets and sleepless nights'],['Fantasy','Magic, myth and other worlds'],['African Stories','Stories that feel like home'],['Young Adult','Growing up, friendship and first everything']],room=null,roomTimer=null,lastRoomN=0;
+function drawRooms(){$('roomgrid').innerHTML=GEN.map(function(g,i){return '<button class="book" data-room="'+i+'"><div class="card" style="margin:0;text-align:left;height:100%"><h3 style="margin:0 0 6px">'+esc(g[0])+'</h3><span class="sub" style="font-size:.9rem">'+esc(g[1])+'</span></div></button>'}).join('');
+ all('[data-room]').forEach(function(b){b.onclick=function(){openRoom(GEN[+b.dataset.room][0])}})}
+function openRoom(g){room=g;lastRoomN=0;$('rtitle2').textContent=g+' room';$('rmsgs').innerHTML='<p class="sub">Loading…</p>';$('rerr').textContent='';$('roomsheet').classList.add('on');track('open_room');loadRoom(true);clearInterval(roomTimer);roomTimer=setInterval(function(){loadRoom(false)},8000)}
+function closeRoom(){$('roomsheet').classList.remove('on');clearInterval(roomTimer);room=null}
+function fmtT(s){try{var d=new Date(s);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function loadRoom(scroll){if(!room||!sb)return;var rm=room;
+ sb.from('posts').select('id,author_name,body,user_id,created_at').eq('genre',rm).order('created_at',{ascending:false}).limit(100).then(function(r){if(rm!==room)return;
+  if(r.error){$('rmsgs').innerHTML='<p class="sub">Could not load the conversation: '+esc(r.error.message)+'</p>';return}
+  var p=(r.data||[]).reverse(),box=$('rmsgs'),atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+  box.innerHTML=p.length?p.map(function(m){var mine=user&&m.user_id===user.id;return '<div class="rm'+(mine?' me':'')+'"><b>'+esc(m.author_name||'Reader')+'</b> <span class="sub" style="font-size:.75rem">'+esc(fmtT(m.created_at))+'</span><br>'+esc(m.body)+(mine?'':' <button class="link" style="font-size:.7rem" data-rp="'+m.id+'">Report</button>')+'</div>'}).join(''):'<p class="sub">No messages yet. Say hello and start the conversation.</p>';
+  all('#rmsgs [data-rp]').forEach(function(x){x.onclick=function(){if(!user){x.textContent='Sign in to report';return}sb.from('reports').insert({user_id:user.id,target_type:'post',target_id:x.dataset.rp,reason:'Community post'}).then(function(){x.textContent='Reported ✓'})}});
+  if(scroll||atBottom||p.length!==lastRoomN)box.scrollTop=box.scrollHeight;lastRoomN=p.length})}
+function sendRoom(){var v=$('rin').value.trim(),er=$('rerr');if(!v||!room)return;
+ if(!user){er.textContent='Please sign in first (You tab) to join the conversation.';return}
+ if(Date.now()-store('tr-last-post',0)<3000){er.textContent='Please wait a moment before sending again.';return}
+ $('rsend').disabled=true;er.textContent='';
+ sb.from('posts').insert({genre:room,user_id:user.id,author_name:name(),body:v.slice(0,300)}).then(function(r){$('rsend').disabled=false;if(r.error){er.textContent='Could not send: '+r.error.message;return}save('tr-last-post',Date.now());$('rin').value='';loadRoom(true)})}
+$('rsend').onclick=sendRoom;$('rin').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendRoom()}};$('rback').onclick=closeRoom;drawRooms();
 
 /* Account, coins, referrals */
 function authUI(){$('auth').innerHTML=user?'<h3>Signed in</h3><p class="sub" style="margin:0 0 12px">'+esc(user.email)+'</p><button class="btn alt" id="so">Sign out</button>':'<h3>Sign in to Taroni</h3><p class="sub" style="margin:0 0 12px">We email you a link. No password.</p><input id="em" type="email" placeholder="Your email" aria-label="Email address" style="margin-bottom:10px"><button class="btn" id="si">Send sign-in link</button><p class="sub" style="font-size:.8rem;margin:10px 0 0">By signing in you agree to our <button class="link" data-legal="terms">Terms</button> and <button class="link" data-legal="privacy">Privacy Policy</button>.</p><p class="sub" id="am" style="margin:10px 0 0"></p>';
@@ -436,10 +452,18 @@ function loadMyChs(){$('mychs').innerHTML='';if(!curBook||!sb)return;
 $('st-delbook').onclick=function(){var d=$('st-delbook');if(!curBook)return;if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='Tap again to delete the whole story';return}
  sb.from('books').delete().eq('id',curBook.id).then(function(x){d.dataset.arm='';d.textContent='Delete this story';if(x.error){$('st-msg').textContent=x.error.message;return}curBook=null;loadBooks();stepShow('hub')})};
 
-function fillProf(){$('profcard').style.display=user&&prof?'block':'none';if(prof){$('pname').value=prof.display_name||'';$('pbio').value=prof.bio||'';$('avimg').src=prof.avatar_url||'assets/icon-192.png'}}
+var editingProf=false;
+function fillProf(){$('profcard').style.display=user&&prof?'block':'none';if(!prof)return;
+ $('pname').value=prof.display_name||'';$('pbio').value=prof.bio||'';$('avimg').src=prof.avatar_url||'assets/icon-192.png';
+ var done=(store('tr-pdone-'+user.id,false)||!!(prof.avatar_url||prof.bio))&&!editingProf;
+ $('pview').style.display=done?'block':'none';$('pform').style.display=done?'none':'block';
+ $('pvname').textContent=prof.display_name||'Reader';$('pvbio').textContent=prof.bio||'No bio yet';$('pvimg').src=prof.avatar_url||'assets/icon-192.png'}
 $('psave').onclick=function(){var m=function(t){$('pmsg').textContent=t},nm=$('pname').value.trim().slice(0,40);if(!nm){m('Please enter a display name.');return}
- var go=function(url){var u={display_name:nm,bio:$('pbio').value.trim().slice(0,160)};if(url)u.avatar_url=url;return sb.from('profiles').update(u).eq('id',user.id).then(function(r){m(r.error?r.error.message:'Profile saved.');if(!r.error)loadProfile()})};
+ var go=function(url){var u={display_name:nm,bio:$('pbio').value.trim().slice(0,160)};if(url)u.avatar_url=url;return sb.from('profiles').update(u).eq('id',user.id).then(function(r){if(r.error){m(r.error.message);return}
+  save('tr-pdone-'+user.id,true);editingProf=false;$('avfile').value='';m('');loadProfile().then(function(){$('pvmsg').textContent='Profile saved ✓'})})};
  var f=$('avfile').files[0];(f?upImg('avatars',f,256).then(go):go(null)).catch(function(e){m('Photo upload failed: '+(e.message||e))})};
+$('pedit').onclick=function(){editingProf=true;$('pvmsg').textContent='';fillProf()};
+$('genbtn2').onclick=function(){if(prof)showOnb()};
 
 function setFollow(id,on){$('afollow').textContent=on?'Following ✓':'Follow';$('afollow').onclick=function(){(on?sb.from('follows').delete().eq('follower_id',user.id).eq('author_id',id):sb.from('follows').insert({follower_id:user.id,author_id:id})).then(function(){setFollow(id,!on)})}}
 function openAuthor(id,nm){if(!id)return;$('aname').textContent=nm;$('abio').textContent='';$('aav').src='assets/icon-192.png';$('afollow').style.display='none';$('author').classList.add('on');$('author').scrollTop=0;
@@ -540,7 +564,7 @@ $('lt-all').onclick=function(){libMode='all';$('lt-all').classList.add('on');$('
 $('lt-shelf').onclick=function(){libMode='shelf';$('lt-shelf').classList.add('on');$('lt-all').classList.remove('on');redraw();if(!user)$('shelf').innerHTML='<p class="sub">Sign in (You tab) to use your shelf.</p>'};
 
 var GENS=['Romance','Thriller','Fantasy','African Stories','Young Adult'],onbSel=[];
-function forYou(){var g=(prof&&prof.fav_genres)||[],l=g.length?books.filter(function(b){return g.indexOf(b[1])>-1}).slice(0,4):[];$('foryouh').style.display=l.length?'block':'none';shelf($('foryou'),l)}
+function forYou(){var g=(prof&&prof.fav_genres)||[],l=g.length?books.filter(function(b){return g.indexOf(b[1])>-1}).slice(0,8):[];$('foryouh').style.display=l.length?'block':'none';shelf($('foryou'),l)}
 function showOnb(){onbSel=((prof&&prof.fav_genres)||[]).slice();$('onbchips').innerHTML=GENS.map(function(g){return '<button class="chip'+(onbSel.indexOf(g)>-1?' on':'')+'" data-og="'+g+'">'+g+'</button>'}).join('');
  all('[data-og]').forEach(function(x){x.onclick=function(){var g=x.dataset.og,i=onbSel.indexOf(g);if(i>-1){onbSel.splice(i,1);x.classList.remove('on')}else{onbSel.push(g);x.classList.add('on')}}});$('onb').classList.add('on')}
 function saveGenres(sel){sb.from('profiles').update({fav_genres:sel}).eq('id',user.id).then(function(){if(prof)prof.fav_genres=sel;$('onb').classList.remove('on');forYou()})}
