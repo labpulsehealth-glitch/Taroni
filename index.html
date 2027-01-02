@@ -81,6 +81,11 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 #trend .book,#foryou .book{flex:0 0 44%;max-width:190px;scroll-snap-align:start}
 #rbar{position:sticky;top:0;z-index:3;margin:calc(-16px - env(safe-area-inset-top)) -18px 12px;height:5px;background:rgba(191,180,251,.25)}#rbari{display:block;height:100%;width:0;background:var(--gold)}
 #reader.light{background:#F7F3EA;color:#1a1a2e}#reader.light .sub{color:#4b4b60}#reader.light .btn.alt{background:transparent;color:#1a1a2e;border-color:#6b6b80}#reader.light h2,#reader.light h3{color:#1a1a2e}#reader.light .chip{background:#fff;color:#1a1a2e;border-color:#7A5AC1}#reader.light .chip.on{background:#7A5AC1;color:#fff}#reader.light #rtext p{color:#1a1a2e}
+.glyph{font:700 4.5rem Georgia,serif;color:var(--gold);line-height:1;margin-bottom:14px}
+.tw{animation:tw 1.6s ease-in-out infinite}@keyframes tw{50%{transform:scale(1.2) rotate(12deg)}}
+.spark{position:fixed;z-index:60;pointer-events:none;font-size:1.5rem;animation:sp 1.8s ease-out forwards}@keyframes sp{from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(-240px) scale(1.7);opacity:0}}
+#pion{z-index:46;text-align:center;padding-top:14vh}
+@media (prefers-reduced-motion:reduce){.tw,.spark{animation:none}}
 </style>
 </head>
 <body>
@@ -96,7 +101,7 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 <section class="view on" id="v-home">
   <h1>Stories that sing.</h1>
   <p class="sub">Read, write and listen. Tap the fairy whenever you need a story.</p>
-  <button class="btn" data-go="profile" style="margin-bottom:20px">Join the waitlist</button>
+  
   <div class="card"><div class="row sp"><div><div class="stat" id="streak">5</div>day reading streak</div><span class="pill">Goal: 20 books</span></div></div>
   <div class="card" id="homecontest" style="display:none"><span class="pill">Contest</span><h3 style="margin-top:8px" id="hcname"></h3><p class="sub" style="margin:0 0 12px" id="hcinfo"></p><button class="btn" data-go="profile">See contests</button></div>
   <div class="card" id="contcard" style="display:none"><h3>Continue reading</h3><p class="sub" id="contname" style="margin:0 0 12px"></p><button class="btn" id="contbtn">Continue</button></div>
@@ -108,33 +113,35 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 <section class="view" id="v-library"><h1>Library</h1><p class="sub">Tap a story to see its page.</p>
   <div class="chips"><button class="chip on" id="lt-all">All stories</button><button class="chip" id="lt-audio">Audiobooks</button><button class="chip" id="lt-shelf">My shelf</button></div>
   <input id="lq" placeholder="Search title or author" aria-label="Search" style="margin-bottom:12px">
-  <div class="row" style="margin-bottom:16px"><select id="lg" aria-label="Genre"><option value="">All genres</option><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option></select><select id="ls" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">A to Z</option></select></div>
+  <div class="row" style="margin-bottom:16px"><select id="lg" aria-label="Genre"><option value="">All genres</option><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option><option>LGBTQ+</option></select><select id="ls" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">A to Z</option></select></div>
   <div class="shelf" id="shelf"></div></section>
 
 <section class="view" id="v-fairy"><h1>Your Fairy Godmother</h1>
   <div class="card"><div id="chat" aria-live="polite"></div>
   <div class="chips" id="fchips" style="margin-bottom:10px"></div>
   <div class="row"><input id="q" placeholder="Tell her what you love…" aria-label="Message the Fairy Godmother"><button class="btn" id="send">Ask</button></div>
-  <p class="sub" style="font-size:.8rem;margin:10px 0 0">Prototype replies. The full build searches the real library.</p></div>
+  </div>
 </section>
 
 <section class="view" id="v-community"><h1>Find your people</h1><p class="sub">Tap a genre to join the conversation.</p><div class="shelf" id="roomgrid" style="margin-bottom:24px"></div>
-  <h3>Reader Wishes</h3><p class="sub">Can’t find it? Wish for it. Authors see what readers want.</p><div class="card"><input id="wtext" placeholder="I wish there was a story about…" maxlength="140" aria-label="Your wish"><select id="wgenre" aria-label="Genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option><option>Any genre</option></select><button class="btn" id="wpost">Post my wish</button><p class="sub" id="wmsg" style="margin:10px 0 0"></p></div>
+  <h3>Reader Wishes</h3><p class="sub">Can’t find it? Wish for it. Authors see what readers want.</p><div class="card"><input id="wtext" placeholder="I wish there was a story about…" maxlength="140" aria-label="Your wish"><select id="wgenre" aria-label="Genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option><option>LGBTQ+</option><option>Any genre</option></select><button class="btn" id="wpost">Post my wish</button><p class="sub" id="wmsg" style="margin:10px 0 0"></p></div>
   <div class="card" id="wishlist"></div>
 </section>
 
 <section class="view" id="v-profile"><h1>You</h1>
   <div class="card" id="auth"></div>
+  <div class="card" id="piongift" style="display:none"><h3>Your first-50 gift</h3><p class="sub" style="margin:0 0 12px">A little present from your Fairy Godmother is waiting for you.</p><button class="btn" id="pgbtn">Open my gift</button></div>
   <div class="card" id="profcard" style="display:none"><h3>Your profile</h3><div id="pview" style="display:none"><div class="row" style="margin-bottom:12px"><img id="pvimg" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><div><b id="pvname"></b><p class="sub" id="pvbio" style="margin:4px 0 0"></p></div></div><button class="btn" id="pedit">Edit profile</button> <button class="btn alt" id="genbtn2">My genres</button><p class="sub" id="pvmsg" style="margin:10px 0 0"></p></div><div id="pform"><div class="row" style="margin-bottom:10px"><img id="avimg" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--lav);background:var(--night)"><input id="avfile" type="file" accept="image/*" aria-label="Profile photo"></div><input id="pname" placeholder="Display name" maxlength="40" style="margin-bottom:10px"><textarea id="pbio" rows="2" maxlength="160" placeholder="Short bio" style="margin-bottom:10px"></textarea><button class="btn" id="psave">Save profile</button> <button class="btn alt" id="genbtn">My genres</button><p class="sub" id="pmsg" style="margin:10px 0 0"></p></div></div>
   <div class="card" id="admincard" style="display:none"><h3>Founder dashboard</h3><p class="sub" style="margin:0 0 12px">Numbers, reports, messages, waitlist and story controls.</p><button class="btn" id="adminbtn">Open dashboard</button></div>
   <div class="card"><h3>Contact us</h3><input id="cname" placeholder="Your name" maxlength="60" style="margin-bottom:10px"><input id="cemail" type="email" placeholder="Your email" maxlength="120" style="margin-bottom:10px"><textarea id="cmsg" rows="3" maxlength="1000" placeholder="How can we help?" style="margin-bottom:10px"></textarea><input id="chp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px"><button class="btn" id="csend">Send message</button><p class="sub" id="cmsgout" style="margin:10px 0 0"></p></div>
   <div class="card"><button class="link" data-legal="terms">Terms</button> · <button class="link" data-legal="privacy">Privacy</button> · <button class="link" data-legal="copyright">Copyright</button></div>
   <div class="card"><h3>Install Taroni</h3><p class="sub" style="margin:0 0 12px">Add it to your home screen to open it like an app and read offline.</p><button class="btn" id="installbtn">Add to home screen</button><p class="sub" id="installmsg" style="margin:10px 0 0"></p></div>
-  <div class="card"><div class="row sp"><div><div class="stat" id="coins">120</div>coins</div><button class="btn alt" id="buy">Buy coins</button></div><p class="sub" id="coinmsg" style="margin:10px 0 0"></p></div>
-  <div class="card"><h3>Invite a friend</h3><p class="sub" style="margin:0 0 12px">You both get 50 free coins.</p><div class="row"><input id="ref" readonly aria-label="Your invite link"><button class="btn" id="copy">Copy</button><button class="btn alt" id="rshare">Share</button></div><p class="sub" style="font-size:.8rem;margin:10px 0 0">Demo: bonus coins are checked on the real server in the full build.</p></div>
+  <div class="card"><div class="row sp"><div><div class="stat" id="coins">0</div>coins</div><button class="btn alt" id="buy">Buy coins</button></div><p class="sub" id="coinmsg" style="margin:10px 0 0"></p></div>
+  <div class="card"><h3>Invite a friend</h3><p class="sub" style="margin:0 0 12px">You both get 50 free coins.</p><div class="row"><input id="ref" readonly aria-label="Your invite link"><button class="btn" id="copy">Copy</button><button class="btn alt" id="rshare">Share</button></div></div>
   <div class="card" id="contests"></div>
   <div class="card"><div class="row sp"><span>Read offline and save data</span><button class="btn alt" id="lite" aria-pressed="false">Off</button></div></div>
-  <div class="card"><h3>Join the waitlist</h3><p class="sub" style="margin:0 0 12px">Be first in when Taroni opens.</p><input id="wem" type="email" placeholder="Your email" aria-label="Email address" style="margin-bottom:10px"><select id="wrole" aria-label="I am a" style="margin-bottom:10px"><option>Reader</option><option>Writer</option><option>Both</option></select><button class="btn" id="join">Join the waitlist</button><p id="joined" class="sub" style="margin:10px 0 0"></p></div>
+  
+<div class="card" id="signoutcard" style="display:none"><button class="btn alt" id="so2" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -180,7 +187,7 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
   <div id="sv-story" style="display:none">
     <h2 style="margin-top:18px">Create a new story</h2><p class="sub">Tell readers what it is about. You will write the chapters next.</p>
     <input id="st-title" placeholder="Story title" maxlength="80">
-    <select id="st-genre" aria-label="Genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option></select>
+    <select id="st-genre" aria-label="Genre"><option>Romance</option><option>Thriller</option><option>Fantasy</option><option>African Stories</option><option>Young Adult</option><option>LGBTQ+</option></select>
     <input id="st-syn" placeholder="One-line summary (optional)" maxlength="140">
     <label class="sub" style="display:block;margin-bottom:10px">Cover image (optional)<input type="file" id="st-cover" accept="image/*" style="margin-top:6px"></label>
     <label class="sub" style="display:block;margin-bottom:10px"><input type="checkbox" id="st-mature" style="width:auto;margin-right:8px">Contains mature themes (18+)</label>
@@ -198,7 +205,7 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
     <input id="st-music" placeholder="Music link, optional (https://…)">
     <p class="sub" id="st-mhint" style="margin:-4px 0 10px;font-size:.85rem">Paste a YouTube, Spotify, SoundCloud, Audiomack or Apple Music link, or an .mp3 link.</p>
     <label class="sub" style="display:block;margin:6px 0 12px">Optional: your own audio recording of this chapter (mp3 or m4a, up to 15 MB)<input type="file" id="st-audio" accept="audio/*" style="margin-top:6px"></label>
-    <button class="btn" id="st-pub">Publish chapter</button> <button class="btn alt" id="st-new" style="display:none">New chapter instead</button>
+    <button class="btn" id="st-pub">Publish chapter</button> <button class="btn alt" id="st-draft">Save as draft</button> <button class="btn alt" id="st-new" style="display:none">New chapter instead</button>
     <p class="sub" id="st-msg" style="margin:10px 0 0"></p>
     <button class="btn alt" id="st-delbook" style="margin-top:20px">Delete this story</button>
   </div>
@@ -219,6 +226,7 @@ input,textarea,select{flex:1;min-width:0;width:100%;font:1rem var(--sans);paddin
 </div>
 <div class="sheet" id="onb"><h2 style="margin-top:30px">What do you love to read?</h2><p class="sub">Pick a few. Your home page and Fairy Godmother will remember.</p><div class="chips" id="onbchips"></div><button class="btn" id="onbdone">Done</button> <button class="btn alt" id="onbskip">Skip</button></div>
 <div class="sheet" id="shop"><div class="row sp"><button class="btn alt" id="shclose">Back</button></div><h2 style="margin-top:18px">Coin shop</h2><p class="sub">Coins unlock chapters and support the authors you love. Payments are handled securely by Paystack.</p><div id="shopbtns"></div><p class="sub" id="shopmsg"></p><p class="sub" style="font-size:.8rem">Coins you buy are not refundable unless the law requires it. See the Terms.</p></div>
+<div class="sheet" id="pion"><div id="pionbody"></div></div>
 <div class="sheet" id="notes"><div class="row sp"><button class="btn alt" id="nclose">Back</button><button class="btn alt" id="nread">Mark all read</button></div><h2 style="margin-top:18px">Notifications</h2><div id="nlist"></div></div>
 <div class="sheet" id="roomsheet"><div class="row sp" style="padding-bottom:10px;border-bottom:2px solid var(--lav)"><button class="btn alt" id="rback">Back</button><h3 id="rtitle2" style="margin:0"></h3></div><div id="rmsgs"></div><div id="rcomp"><p class="sub" id="rerr" style="margin:0 0 6px;color:var(--gold)"></p><div class="row"><textarea id="rin" rows="1" maxlength="300" placeholder="Write a message…" aria-label="Message" style="margin:0"></textarea><button class="btn" id="rsend">Send</button></div></div></div>
 <div class="sheet" id="legal"><div class="row sp"><button class="btn alt" id="lclose">Back</button></div><h2 id="ltitle" style="margin-top:18px"></h2><div id="lbody"></div></div>
@@ -240,7 +248,7 @@ var libMode='all',shelfIds=[],onbShown=false,pgBook=null,audioIds=[],wantAudio=f
 var COLS=['#7A5AC1,#35C9F5','#BFB4FB,#7A5AC1','#35C9F5,#BFB4FB','#FED983,#7A5AC1'];
 var SAMPLE='The harmattan wind carried the scent of woodsmoke across the compound, and Ada paused at the gate, certain that tonight something would change.\n\nInside, the lamps were already lit. Somewhere beyond the wall, a violin began to play, soft as a secret.';
 var base=[['Harmattan Hearts','Romance','Ada N.',COLS[0],'',0,'',null,null],['Lagos After Midnight','Thriller','Tolu B.',COLS[1],'',0,'',null,null],['The Moon Keeper of Ife','Fantasy','Seyi O.',COLS[2],'',0,'',null,null],['Between Two Rivers','African Stories','Chika E.',COLS[3],'',0,'',null,null]];
-books=base;
+books=[];
 function name(){return prof&&prof.display_name?prof.display_name:'Reader'}
 function mine(){return user?books.filter(function(b){return b[8]===user.id}):[]}
 /* Splash */
@@ -258,11 +266,11 @@ function shelf(el,list){el.innerHTML=list.map(function(b,i){return '<button clas
  all('#'+el.id+' .book').forEach(function(x){x.onclick=function(){openPage(list[+x.dataset.b])}})}
 function redraw(){var q=$('lq').value.trim().toLowerCase(),g=$('lg').value,s=$('ls').value,l=books.filter(function(b){return(libMode==='all'||(libMode==='shelf'&&shelfIds.indexOf(b[7])>-1)||(libMode==='audio'&&audioIds.indexOf(b[7])>-1))&&(!g||b[1]===g)&&(!q||(b[0]+' '+b[2]).toLowerCase().indexOf(q)>-1)});
  if(s==='old')l=l.slice().reverse();if(s==='az')l=l.slice().sort(function(a,b){return a[0].localeCompare(b[0])});
- shelf($('shelf'),l);shelf($('trend'),books.slice(0,8));forYou();if(!l.length)$('shelf').innerHTML='<p class="sub">'+(libMode==='audio'?'No audiobooks yet. Authors are adding recordings soon.':'No stories match.')+'</p>'}
+ shelf($('shelf'),l);shelf($('trend'),books.slice(0,8));forYou();if(!l.length)$('shelf').innerHTML='<p class="sub">'+(libMode==='audio'?'No audiobooks yet. Authors are adding recordings soon.':books.length?'No stories match.':'No stories yet. The first stories are arriving soon.')+'</p>'}
 $('lq').oninput=redraw;$('lg').onchange=redraw;$('ls').onchange=redraw;
 function loadBooks(){if(!sb){redraw();return}
  sb.from('books').select('id,title,genre,author_name,author_id,mature,cover_url,synopsis').order('created_at',{ascending:false}).then(function(r){
-  books=(!r.error&&r.data&&r.data.length)?r.data.map(function(b,i){return [b.title,b.genre||'',b.author_name||'Author',COLS[i%4],'',0,'',b.id,b.author_id,b.mature,b.cover_url,b.synopsis]}):base;redraw();fillStudio();loadCont();openWanted();loadAudio()}).catch(function(){books=base;redraw()})}
+  books=(!r.error&&r.data&&r.data.length)?r.data.map(function(b,i){return [b.title,b.genre||'',b.author_name||'Author',COLS[i%4],'',0,'',b.id,b.author_id,b.mature,b.cover_url,b.synopsis]}):[];redraw();fillStudio();loadCont();openWanted();loadAudio()}).catch(function(){books=[];redraw()})}
 function day(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function touch(){var d=ymd();if(touchedDay===d)return;touchedDay=d;
  if(user&&sb){sb.rpc('touch_streak',{p_day:d}).then(function(r){if(!r.error&&r.data!=null){$('streak').textContent=r.data;if(prof){prof.streak_days=r.data;prof.last_read_on=d}}});return}
@@ -299,7 +307,7 @@ $('qmake').onclick=function(){var c=document.createElement('canvas');c.width=c.h
  $('qshare').onclick=function(){c.toBlob(function(bl){var f=new File([bl],'taroni-quote.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:'Read on Taroni'}).catch(function(){});else $('qdl').click()})}};
 
 /* Fairy Godmother: free, understands moods, tropes and tastes, and searches the real library */
-var MOODS=[[/romanc|love|slow.?burn|enemies|lovers|kiss|heart|crush|wedding|couple|dating|sad|cry|heartbreak|emotional/,'Romance'],[/thrill|myster|crime|murder|suspens|detective|scandal|twist|dark|scary|spy|secret|betray/,'Thriller'],[/fantas|magic|myth|fairy|dragon|kingdom|witch|spell|queen|prince|legend|ancestor/,'Fantasy'],[/afric|naij|lagos|yoruba|igbo|hausa|village|tradition|ghana|kenya|abuja|ibadan|benin/,'African Stories'],[/school|teen|campus|universit|coming.?of.?age|friendship|youth|student/,'Young Adult']];
+var MOODS=[[/romanc|love|slow.?burn|enemies|lovers|kiss|heart|crush|wedding|couple|dating|sad|cry|heartbreak|emotional/,'Romance'],[/thrill|myster|crime|murder|suspens|detective|scandal|twist|dark|scary|spy|secret|betray/,'Thriller'],[/fantas|magic|myth|fairy|dragon|kingdom|witch|spell|queen|prince|legend|ancestor/,'Fantasy'],[/afric|naij|lagos|yoruba|igbo|hausa|village|tradition|ghana|kenya|abuja|ibadan|benin/,'African Stories'],[/school|teen|campus|universit|coming.?of.?age|friendship|youth|student/,'Young Adult'],[/lgbt|queer|gay|lesbian|bisexual|transgender|nonbinary|sapphic|pride/,'LGBTQ+']];
 var STOP='the and for with about want need some any please book books story stories read reading something looking find give that this like love have show tell what your'.split(' '),fRec=[];
 function pickOne(a){return a[Math.floor(Math.random()*a.length)]}
 function say(t,c,bs){var d=document.createElement('div');d.className='msg '+c;d.textContent=t;(bs||[]).forEach(function(b){var k=document.createElement('button');k.className='btn';k.style.cssText='display:block;margin-top:8px;width:100%;text-align:left';k.textContent='Read “'+b[0]+'” ('+b[1]+')';k.onclick=function(){openPage(b)};d.appendChild(k)});$('chat').appendChild(d);$('chat').scrollTop=1e5}
@@ -323,7 +331,7 @@ function fairy(v){var low=v.toLowerCase(),gs=[];
  var why=gs.length?' for your '+gs[0].toLowerCase()+' mood':'';
  return {t:pickOne(['Pray, allow me to propose','How delightful! May I suggest','Ah, I have just the thing:','Splendid taste! Consider'])+(top.length>1?' these tales':' this tale')+why+', dear reader.',b:top}}
 say('Dearest gentle reader, what tale shall quicken your heart this season?','fg');
-['Romance','Thriller','Fantasy','African stories','Young adult','Surprise me'].forEach(function(t){var k=document.createElement('button');k.className='chip';k.textContent=t;k.onclick=function(){$('q').value=t;ask()};$('fchips').appendChild(k)});
+['Romance','Thriller','Fantasy','African stories','Young adult','LGBTQ+','Surprise me'].forEach(function(t){var k=document.createElement('button');k.className='chip';k.textContent=t;k.onclick=function(){$('q').value=t;ask()};$('fchips').appendChild(k)});
 var FAIRY_AI=true; /* uses the "fairy" Supabase function (Gemini). If it is missing or fails, the free helper answers instead. */
 function localReply(v){var r=fairy(v);setTimeout(function(){say(r.t,'fg',r.b);if(r.go)addGo(r.go[0],r.go[1])},450)}
 function ask2(v){say(v,'me');$('q').value='';track('fairy_ask');localReply(v)}
@@ -345,7 +353,7 @@ $('wpost').onclick=function(){var t=$('wtext').value.trim().slice(0,140);if(t.le
  sb.from('wishes').insert({user_id:user.id,text:t,genre:$('wgenre').value,author_name:name()}).then(function(r){if(r.error){$('wmsg').textContent=r.error.message;return}$('wtext').value='';$('wmsg').textContent='Your wish is posted. Authors can see it and write it.';loadWishes()})};
 
 /* Community rooms: each genre opens as a full page that saves every message */
-var GEN=[['Romance','Love, longing and happily-ever-afters'],['Thriller','Twists, secrets and sleepless nights'],['Fantasy','Magic, myth and other worlds'],['African Stories','Stories that feel like home'],['Young Adult','Growing up, friendship and first everything']],room=null,roomTimer=null,lastRoomN=0;
+var GEN=[['Romance','Love, longing and happily-ever-afters'],['Thriller','Twists, secrets and sleepless nights'],['Fantasy','Magic, myth and other worlds'],['African Stories','Stories that feel like home'],['Young Adult','Growing up, friendship and first everything'],['LGBTQ+','Love, identity and stories told with pride']],room=null,roomTimer=null,lastRoomN=0;
 function drawRooms(){$('roomgrid').innerHTML=GEN.map(function(g,i){return '<button class="book" data-room="'+i+'"><div class="card" style="margin:0;text-align:left;height:100%"><h3 style="margin:0 0 6px">'+esc(g[0])+'</h3><span class="sub" style="font-size:.9rem">'+esc(g[1])+'</span></div></button>'}).join('');
  all('[data-room]').forEach(function(b){b.onclick=function(){openRoom(GEN[+b.dataset.room][0])}})}
 function openRoom(g){room=g;lastRoomN=0;$('rtitle2').textContent=g+' room';$('rmsgs').innerHTML='<p class="sub">Loading…</p>';$('rerr').textContent='';$('roomsheet').classList.add('on');track('open_room');loadRoom(true);clearInterval(roomTimer);roomTimer=setInterval(function(){loadRoom(false)},8000)}
@@ -366,13 +374,13 @@ function sendRoom(){var v=$('rin').value.trim(),er=$('rerr');if(!v||!room)return
 $('rsend').onclick=sendRoom;$('rin').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendRoom()}};$('rback').onclick=closeRoom;drawRooms();
 
 /* Account, coins, referrals */
-function authUI(){$('auth').innerHTML=user?'<h3>Signed in</h3><p class="sub" style="margin:0 0 12px">'+esc(user.email)+'</p><button class="btn alt" id="so">Sign out</button>':'<h3>Sign in to Taroni</h3><p class="sub" style="margin:0 0 12px">We email you a link. No password.</p><input id="em" type="email" placeholder="Your email" aria-label="Email address" style="margin-bottom:10px"><button class="btn" id="si">Send sign-in link</button><p class="sub" style="font-size:.8rem;margin:10px 0 0">By signing in you agree to our <button class="link" data-legal="terms">Terms</button> and <button class="link" data-legal="privacy">Privacy Policy</button>.</p><p class="sub" id="am" style="margin:10px 0 0"></p>';
+function authUI(){$('signoutcard').style.display=user?'block':'none';$('auth').innerHTML=user?'<h3>Signed in</h3><p class="sub" style="margin:0 0 12px">'+esc(user.email)+'</p>':'<h3>Sign in to Taroni</h3><p class="sub" style="margin:0 0 12px">We email you a link. No password.</p><input id="em" type="email" placeholder="Your email" aria-label="Email address" style="margin-bottom:10px"><button class="btn" id="si">Send sign-in link</button><p class="sub" style="font-size:.8rem;margin:10px 0 0">By signing in you agree to our <button class="link" data-legal="terms">Terms</button> and <button class="link" data-legal="privacy">Privacy Policy</button>.</p><p class="sub" id="am" style="margin:10px 0 0"></p>';
  if(!sb){$('auth').innerHTML='<p class="sub" style="margin:0">Sign-in is unavailable right now.</p>';return}
- if(user){$('so').onclick=function(){sb.auth.signOut()}}else{$('si').onclick=function(){var e=$('em').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('am').textContent='Please enter a valid email.';return}
+ if(user){}else{$('si').onclick=function(){var e=$('em').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('am').textContent='Please enter a valid email.';return}
   track('signin_sent');sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){$('am').textContent=r.error?r.error.message:'Check your email for the sign-in link.'})}}}
 function refUI(){var c=prof&&prof.referral_code;link=c?location.origin+location.pathname+'?ref='+c:'';$('ref').value=link||'Sign in to get your invite link'}
 function loadProfile(){if(!user||!sb){prof=null;$('coins').textContent='0';refUI();fillProf();return Promise.resolve()}
- return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio,author_terms_at,fav_genres,is_premium,last_read_on').eq('id',user.id).single().then(function(r){if(r.error)return sb.from('profiles').select('display_name,coins,referral_code,streak_days').eq('id',user.id).single();return r}).then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=streakShown(prof)}fillProf();refUI();forYou();maybeOnb()})}
+ return sb.from('profiles').select('display_name,coins,referral_code,streak_days,avatar_url,bio,author_terms_at,fav_genres,is_premium,last_read_on').eq('id',user.id).single().then(function(r){if(r.error)return sb.from('profiles').select('display_name,coins,referral_code,streak_days').eq('id',user.id).single();return r}).then(function(r){prof=r.data;if(prof){$('coins').textContent=prof.coins;$('streak').textContent=streakShown(prof)}fillProf();refUI();forYou();maybeOnb();maybePioneer()})}
 function redeemRef(){var m=location.search.match(/ref=([\w-]+)/);if(m){save('tr-pending-ref',m[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}}
  var p=store('tr-pending-ref',null);if(p&&user&&sb){sb.rpc('redeem_referral',{p_code:p}).then(function(){save('tr-pending-ref',null);loadProfile()})}}
 $('copy').onclick=function(){if(!link)return;try{navigator.clipboard.writeText(link)}catch(e){}$('copy').textContent='Copied ✓'};
@@ -414,22 +422,19 @@ function clearWrite(){editId=null;$('st-audio').value='';$('st-lib').value='';$(
 function openWrite(b){curBook={id:b[7],title:b[0]};$('wtitle').textContent=b[0];$('st-msg').textContent='';clearWrite();stepShow('write');loadMyChs()}
 $('st-new').onclick=function(){clearWrite();$('st-msg').textContent=''};
 $('openstudio').onclick=function(){openStudio()};$('sclose2').onclick=function(){$('studio').classList.remove('on')};
-$('st-pub').onclick=function(){var msg=function(t){$('st-msg').textContent=t};
+function savePub(draft){var msg=function(t){$('st-msg').textContent=t};
  if(!user||!curBook){msg('Please sign in first (You tab).');return}
  var ct=$('st-ch').value.trim()||'Chapter',x=$('st-text').value.trim(),mu=$('st-music').value.trim(),price=+$('st-price').value,af=$('st-audio').files[0];
- if(x.length<20){msg('Please write a little more first.');return}
+ if(x.length<(draft?1:20)){msg(draft?'Write something first, then save it as a draft.':'Please write a little more first.');return}
  if(mu&&!/^(https?:\/\/|taroni:)/.test(mu)){msg('The music link must start with https://');return}
- msg(af?'Uploading your audio…':editId?'Saving…':'Publishing…');
+ msg(af?'Uploading your audio…':draft?'Saving draft…':editId?'Saving…':'Publishing…');
  (af?upAudio(af):Promise.resolve(null)).then(function(aurl){
-  var body={title:ct,content:x,price_coins:price,music_url:mu||null};if(aurl)body.audio_url=aurl;
+  var body={title:ct,content:x||' ',price_coins:price,music_url:mu||null,is_draft:draft};if(aurl)body.audio_url=aurl;
   if(editId)return sb.from('chapters').update(body).eq('id',editId).then(function(r){return {r:r,edit:1}});
   return sb.from('chapters').select('number').eq('book_id',curBook.id).order('number',{ascending:false}).limit(1).then(function(q){body.book_id=curBook.id;body.number=(q.data&&q.data[0]?q.data[0].number:0)+1;return sb.from('chapters').insert(body).then(function(r){return {r:r}})})
- }).then(function(o){if(o.r.error){msg(o.r.error.message);return}msg(o.edit?'Changes saved.':'Chapter published! Write the next one whenever you are ready.');clearWrite();loadMyChs();if(!o.edit)loadBooks()}).catch(function(e){msg('Upload failed: '+(e.message||e))})};
-
-/* Waitlist (saved in the database) */
-$('join').onclick=function(){var e=$('wem').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){$('joined').textContent='Dearest gentle reader, that email looks a little lost. Could you check it for me?';return}
- if(!sb){$('joined').textContent='Sorry, the waitlist is unavailable right now.';return}
- sb.from('waitlist').insert({email:e,role:$('wrole').value}).then(function(r){if(!r.error)track('waitlist_join');$('joined').textContent=!r.error?'You are on the list! Your Fairy Godmother will write the moment the doors open.':(r.error.code==='23505'?'Oh, I already have you on my list. Splendid!':'Oh dear, my wand fizzled. Please try again in a moment.')})};
+ }).then(function(o){if(o.r.error){msg(o.r.error.message);return}
+  msg(draft?'Draft saved. It stays private until you publish it.':o.edit?'Published! Your changes are live.':'Chapter published! Write the next one whenever you are ready.');clearWrite();loadMyChs();if(!draft)loadBooks()}).catch(function(e){msg('Upload failed: '+(e.message||e))})}
+$('st-pub').onclick=function(){savePub(false)};$('st-draft').onclick=function(){savePub(true)};
 
 /* Legal pages and reporting */
 var CONTACT='ayoolanipekunfaith@gmail.com';
@@ -449,9 +454,9 @@ var editId=null;
 function upImg(bucket,file,w){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var s=Math.min(1,w/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  c.toBlob(function(bl){var path=user.id+'/'+Date.now()+'.jpg';sb.storage.from(bucket).upload(path,bl,{contentType:'image/jpeg',upsert:true}).then(function(r){if(r.error){rej(r.error);return}res(sb.storage.from(bucket).getPublicUrl(path).data.publicUrl)})},'image/jpeg',.85)};im.onerror=function(){rej(new Error('Could not read that image'))};im.src=u})}
 function loadMyChs(){$('mychs').innerHTML='';if(!curBook||!sb)return;
- sb.from('chapters').select('id,number,title,content,price_coins,music_url,audio_url').eq('book_id',curBook.id).order('number').then(function(r){var l=r.data||[];
-  $('mychs').innerHTML=l.length?'<div class="card"><h3>Chapters</h3>'+l.map(function(c,i){return '<div class="wish"><span>'+c.number+'. '+esc(c.title)+(c.audio_url?' · audio':'')+'</span><span class="row"><button class="vote" data-ec="'+i+'">Edit</button><button class="vote" data-dc="'+i+'">Delete</button></span></div>'}).join('')+'</div>':'<p class="sub">No chapters yet. Start writing below.</p>';
-  all('[data-ec]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.ec];editId=c.id;$('st-ch').value=c.title;$('st-text').value=c.content;$('st-price').value=String(c.price_coins);$('st-music').value=c.music_url||'';$('whead').textContent='Editing chapter '+c.number;$('st-pub').textContent='Save changes';$('st-new').style.display='inline-block';$('st-msg').textContent='';$('studio').scrollTop=$('whead').offsetTop}});
+ sb.from('chapters').select('id,number,title,content,price_coins,music_url,audio_url,is_draft').eq('book_id',curBook.id).order('number').then(function(r0){return r0.error?sb.from('chapters').select('id,number,title,content,price_coins,music_url,audio_url').eq('book_id',curBook.id).order('number'):r0}).then(function(r){var l=r.data||[];
+  $('mychs').innerHTML=l.length?'<div class="card"><h3>Chapters</h3>'+l.map(function(c,i){return '<div class="wish"><span>'+c.number+'. '+esc(c.title)+(c.audio_url?' · audio':'')+(c.is_draft?' <span class="pill">DRAFT</span>':'')+'</span><span class="row"><button class="vote" data-ec="'+i+'">Edit</button><button class="vote" data-dc="'+i+'">Delete</button></span></div>'}).join('')+'</div>':'<p class="sub">No chapters yet. Start writing below.</p>';
+  all('[data-ec]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.ec];editId=c.id;$('st-ch').value=c.title;$('st-text').value=c.content;$('st-price').value=String(c.price_coins);$('st-music').value=c.music_url||'';$('whead').textContent='Editing chapter '+c.number;$('st-pub').textContent=c.is_draft?'Publish now':'Publish changes';$('st-new').style.display='inline-block';$('st-msg').textContent='';$('studio').scrollTop=$('whead').offsetTop}});
   all('[data-dc]').forEach(function(b){b.onclick=function(){var c=l[+b.dataset.dc];if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return}
    sb.from('chapters').delete().eq('id',c.id).then(function(x){$('st-msg').textContent=x.error?x.error.message:'Chapter deleted.';clearWrite();loadMyChs()})}})})}
 $('st-delbook').onclick=function(){var d=$('st-delbook');if(!curBook)return;if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='Tap again to delete the whole story';return}
@@ -568,7 +573,7 @@ $('bpshelf').onclick=function(){var b=pgBook;if(!b||!b[7])return;if(!user){$('bp
 $('lt-all').onclick=function(){libMode='all';$('lt-all').classList.add('on');$('lt-shelf').classList.remove('on');redraw()};
 $('lt-shelf').onclick=function(){libMode='shelf';$('lt-shelf').classList.add('on');$('lt-all').classList.remove('on');redraw();if(!user)$('shelf').innerHTML='<p class="sub">Sign in (You tab) to use your shelf.</p>'};
 
-var GENS=['Romance','Thriller','Fantasy','African Stories','Young Adult'],onbSel=[];
+var GENS=['Romance','Thriller','Fantasy','African Stories','Young Adult','LGBTQ+'],onbSel=[];
 function forYou(){var g=(prof&&prof.fav_genres)||[],l=g.length?books.filter(function(b){return g.indexOf(b[1])>-1}).slice(0,8):[];$('foryouh').style.display=l.length?'block':'none';shelf($('foryou'),l)}
 function showOnb(){onbSel=((prof&&prof.fav_genres)||[]).slice();$('onbchips').innerHTML=GENS.map(function(g){return '<button class="chip'+(onbSel.indexOf(g)>-1?' on':'')+'" data-og="'+g+'">'+g+'</button>'}).join('');
  all('[data-og]').forEach(function(x){x.onclick=function(){var g=x.dataset.og,i=onbSel.indexOf(g);if(i>-1){onbSel.splice(i,1);x.classList.remove('on')}else{onbSel.push(g);x.classList.add('on')}}});$('onb').classList.add('on')}
@@ -649,6 +654,16 @@ $('theme').onclick=function(){rth=rth==='light'?'dark':'light';save('tr-rtheme',
 function progTxt(f){$('rprogtxt').textContent=chs.length?'Chapter '+(curCh+1)+' of '+chs.length+' · '+Math.round(f*100)+'% read':''}
 $('reader').onscroll=function(){var r=$('reader'),max=r.scrollHeight-r.clientHeight,f=max>0?Math.min(1,r.scrollTop/max):0;$('rbari').style.width=(f*100)+'%';progTxt(f);clearTimeout(sfT);sfT=setTimeout(function(){var c=chs[curCh];if(c&&c.id)save('pos:'+c.id,f)},400)};
 function restorePos(){var c=chs[curCh],f=c&&c.id?store('pos:'+c.id,0):0,r=$('reader');r.scrollTop=(f>0.02&&f<0.97)?f*(r.scrollHeight-r.clientHeight):0;r.onscroll()}
+
+/* First-50 readers gift */
+var pionAsked=false,pionData=null;
+function sparks(){for(var i=0;i<24;i++){(function(i){var s=document.createElement('span');s.className='spark';s.textContent='✦';s.style.cssText='left:'+(8+Math.random()*84)+'%;top:'+(45+Math.random()*30)+'%;color:'+['#FED983','#35C9F5','#BFB4FB'][i%3]+';animation-delay:'+(Math.random()*.5)+'s';document.body.appendChild(s);setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},2300)})(i)}}
+function showPion(d){pionData=d;$('pionbody').innerHTML='<div class="glyph tw" aria-hidden="true">✦</div><h2>You are one of our first '+d.limit+' readers!</h2><p class="sub">Reader number '+d.rank+'. A little gift from your Fairy Godmother: <b>'+d.bonus+' free coins</b>.</p><button class="btn" id="pclaim" style="margin-top:10px">Claim my '+d.bonus+' coins</button><p style="margin-top:14px"><button class="link" id="plater">Maybe later</button></p><p class="sub" id="pmsg2"></p>';
+ $('pion').classList.add('on');$('pclaim').onclick=claimPion;$('plater').onclick=function(){$('pion').classList.remove('on');$('piongift').style.display='block'}}
+function claimPion(){sb.rpc('claim_pioneer').then(function(r){if(r.error){var m=$('pmsg2');if(m)m.textContent=r.error.message;return}
+ $('piongift').style.display='none';$('pionbody').innerHTML='<div class="glyph tw" aria-hidden="true">✦</div><h2>Claimed!</h2><p class="sub">'+(pionData?pionData.bonus:100)+' free coins are now in your wallet. Happy reading, dear reader.</p><button class="btn" id="pdone" style="margin-top:10px">Start reading</button>';sparks();$('pdone').onclick=function(){$('pion').classList.remove('on')};loadProfile()})}
+function maybePioneer(){if(!user||!sb||pionAsked)return;pionAsked=true;sb.rpc('pioneer_status').then(function(r){var d=r.data;if(d&&d.eligible&&!d.claimed){pionData=d;showPion(d)}})}
+$('pgbtn').onclick=function(){if(pionData)showPion(pionData)};$('so2').onclick=function(){sb.auth.signOut()};
 
 /* Install as an app, and offline support */
 var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
